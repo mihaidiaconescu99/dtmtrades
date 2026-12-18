@@ -225,8 +225,8 @@ export default function HeroVideo({ onUpdate, scrollContainerRef }: HeroVideoPro
   return (
     <div
       ref={containerRef}
-      className="mobile-video-frame relative aspect-[9/16] h-[68svh] max-h-[640px] w-[min(88vw,382px)] overflow-hidden bg-black shadow-[0_30px_90px_-40px_rgba(0,0,0,0.8)] md:aspect-video md:h-auto md:w-[min(98%,1600px)] md:rounded-[28px] md:shadow-[0_60px_120px_-40px_rgba(0,0,0,0.8)]"
-      style={{ transform: 'translateZ(0)' }}
+      className="mobile-video-frame relative aspect-[9/16] h-[100lvh] min-h-[calc(100dvh+env(safe-area-inset-top)+env(safe-area-inset-bottom))] w-[min(88vw,382px)] overflow-hidden bg-black shadow-[0_30px_90px_-40px_rgba(0,0,0,0.8)] md:aspect-video md:h-auto md:w-[min(98%,1600px)] md:rounded-[28px] md:shadow-[0_60px_120px_-40px_rgba(0,0,0,0.8)]"
+      style={{ transform: 'translateZ(0)', marginTop: 'calc(-1 * env(safe-area-inset-top))' }}
     >
       <video
         ref={videoRef}

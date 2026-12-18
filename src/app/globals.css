@@ -19,15 +19,23 @@
   }
 }
 
+html,
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  min-height: 100dvh;
+  margin: 0;
+  padding: 0;
+  /* Ensure no height restrictions on html/body to allow native scroll */
+}
+
+body {
   position: relative;
   overflow-x: hidden;
-  min-height: 100dvh;
+  /* Removed overflow: hidden or height: 100vh to allow window scroll */
 }
 
 @keyframes toast-in {

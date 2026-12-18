@@ -74,7 +74,7 @@ export default function Navbar() {
         </div>
       </div>
 
-      <div className="pointer-events-auto relative z-[101] mx-auto mt-[calc(env(safe-area-inset-top)+10px)] flex h-[56px] w-[calc(100%-24px)] max-w-[520px] items-center justify-between rounded-full border border-white/10 bg-[#111111]/95 px-3 shadow-[0_8px_32px_rgba(0,0,0,0.55)] backdrop-blur-xl md:hidden">
+      <div className="absolute left-[16px] right-[16px] top-[calc(env(safe-area-inset-top)+8px)] flex h-[56px] items-center justify-between rounded-full border border-white/10 bg-[#111111]/95 px-3 shadow-[0_8px_32px_rgba(0,0,0,0.55)] backdrop-blur-xl md:hidden">
         <Link href="/#strategy" aria-label="Dtmtrades home" className="min-w-[84px] text-[13px] font-semibold tracking-tight text-white">Dtmtrades</Link>
         <div className="mobile-socials flex items-center gap-0.5">
           {socials.map(({ name, url, icon }) => (
