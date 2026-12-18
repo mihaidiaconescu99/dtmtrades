@@ -17,6 +17,7 @@ export default function HeroVideo({ onUpdate, scrollContainerRef }: HeroVideoPro
   const lastSeekAtRef = useRef(0);
   const pendingSeekTimeRef = useRef(-1);
   const pendingSeekAtRef = useRef(0);
+  const mobileSeekPendingRef = useRef(false);
   const lastPresentedTimeRef = useRef(-1);
   const durationRef = useRef(0);
   const readyRef = useRef(false);
@@ -65,7 +66,8 @@ export default function HeroVideo({ onUpdate, scrollContainerRef }: HeroVideoPro
       if (!loadedVideo?.requestVideoFrameCallback) return;
       videoFrameCallbackId = loadedVideo.requestVideoFrameCallback((_now, metadata) => {
         lastPresentedTimeRef.current = metadata.mediaTime;
-        if (pendingSeekTimeRef.current >= 0 && Math.abs(metadata.mediaTime - pendingSeekTimeRef.current) < 0.3) {
+        if (mobileSeekPendingRef.current && Math.abs(metadata.mediaTime - loadedVideo.currentTime) < 0.05) {
+          mobileSeekPendingRef.current = false;
           pendingSeekTimeRef.current = -1;
           pendingSeekAtRef.current = 0;
         }
@@ -130,6 +132,7 @@ export default function HeroVideo({ onUpdate, scrollContainerRef }: HeroVideoPro
           if (targetNotPresented) setShowPlaybackFallback(true);
           pendingSeekAtRef.current = 0;
           pendingSeekTimeRef.current = -1;
+          mobileSeekPendingRef.current = false;
         }
         if (mobile && !fallbackPlayingRef.current && video.seeking) {
           const now = performance.now();
@@ -161,7 +164,7 @@ export default function HeroVideo({ onUpdate, scrollContainerRef }: HeroVideoPro
 
         // Seeking guards
         const minimumSeekInterval = mobile ? 70 : 0;
-        if (!fallbackPlayingRef.current && !video.seeking && performance.now() - lastSeekAtRef.current >= minimumSeekInterval &&
+        if (!fallbackPlayingRef.current && !video.seeking && !mobileSeekPendingRef.current && performance.now() - lastSeekAtRef.current >= minimumSeekInterval &&
             Math.abs(video.currentTime - nextTime) >= 0.035 &&
             Math.abs(nextTime - lastSeekRef.current) >= 0.035) {
           try {
@@ -170,6 +173,7 @@ export default function HeroVideo({ onUpdate, scrollContainerRef }: HeroVideoPro
             if (mobile) {
               pendingSeekTimeRef.current = nextTime;
               pendingSeekAtRef.current = performance.now();
+              mobileSeekPendingRef.current = true;
             }
             const seekableVideo = video as HTMLVideoElement & { fastSeek?: (time: number) => void };
             if (!mobile && typeof seekableVideo.fastSeek === 'function') {
@@ -189,6 +193,9 @@ export default function HeroVideo({ onUpdate, scrollContainerRef }: HeroVideoPro
             console.error("Failed to seek video:", e);
             if (mobile) {
               slowSeekCountRef.current += 1;
+              mobileSeekPendingRef.current = false;
+              pendingSeekAtRef.current = 0;
+              pendingSeekTimeRef.current = -1;
               if (slowSeekCountRef.current >= 3) setShowPlaybackFallback(true);
             }
           }
@@ -247,8 +254,8 @@ export default function HeroVideo({ onUpdate, scrollContainerRef }: HeroVideoPro
         onSeeked={() => {
           if (mobileViewportRef.current) setShowMobilePoster(false);
           slowSeekAtRef.current = 0;
-          lastSeekAtRef.current = 0;
           if (typeof videoRef.current?.requestVideoFrameCallback !== 'function') {
+            mobileSeekPendingRef.current = false;
             pendingSeekAtRef.current = 0;
             pendingSeekTimeRef.current = -1;
           }
@@ -263,7 +270,7 @@ export default function HeroVideo({ onUpdate, scrollContainerRef }: HeroVideoPro
         controls={fallbackPlaying}
         style={{ transform: 'translateZ(0)' }}
       >
-      <source src="/videos/strategy-replay-scrub-ios-v2.mp4" type="video/mp4" />
+      <source src="/videos/strategy-replay-scrub-ios-all-i.mp4" type="video/mp4" />
         <source src="/videos/strategy-replay.mp4" type="video/mp4" />
       </video>
 

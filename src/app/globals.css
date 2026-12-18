@@ -465,7 +465,7 @@ option {
   .mobile-order-strategy { height: 700vh; overflow-x: clip; overflow-y: visible; }
 
   .mobile-strategy-stage {
-    position: absolute;
+    position: sticky;
     top: 0;
     left: 0;
     height: 100vh;
