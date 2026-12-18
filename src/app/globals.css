@@ -3,6 +3,7 @@
 :root {
   --background: #000000;
   --foreground: #ededed;
+  --browser-surface: #dcdcdc;
 }
 
 @theme inline {
@@ -21,7 +22,7 @@
 
 html,
 body {
-  background: #dcdcdc;
+  background: var(--browser-surface);
   color: var(--foreground);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
@@ -469,6 +470,7 @@ option {
     height: 100svh;
     height: 100dvh;
     width: 100vw;
+    background: var(--browser-surface);
     align-items: stretch;
     justify-content: stretch;
     padding: 0;
