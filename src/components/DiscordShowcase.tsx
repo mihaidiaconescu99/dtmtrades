@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { discordChannels, discordMessages, discordInviteConfig, announcementContent, strategyResources, discordMembers } from '@/data/discordShowcase';
 import { Plus, Compass, MicOff, Headphones, Settings } from 'lucide-react';
 
@@ -8,6 +8,28 @@ const DiscordShowcase = () => {
   const [activeChannel, setActiveChannel] = useState(discordChannels[1].channels[0]);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [isMobileChannelListOpen, setIsMobileChannelListOpen] = useState(true);
+
+  const imageRef = useRef<HTMLImageElement | null>(null);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      if (imageRef.current) {
+        const scrollY = window.scrollY;
+        // Base blur is 4px, decreases as we scroll.
+        // Adjust the divisor (e.g., 2000) to change how fast it unblurs.
+        const blur = Math.max(0, 4 - (scrollY / 2000));
+        imageRef.current.style.filter = `blur(${blur}px)`;
+      }
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    // Initialize blur on mount
+    handleScroll();
+
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+    };
+  }, []);
 
   const renderMessageContent = (msg: (typeof discordMessages)[number]) => {
     if (msg.media) {
@@ -134,58 +156,77 @@ const DiscordShowcase = () => {
                 <p className="text-[9px] font-semibold uppercase tracking-[0.18em] text-white/60">Trading community</p>
                 <h2 className="mt-1 text-sm font-bold text-white">Dtmtrades Community</h2>
               </div>
-              <button
-                type="button"
-                className="mobile-discord-mode-button ml-auto"
-                aria-expanded={!isMobileChannelListOpen}
-                onClick={() => setIsMobileChannelListOpen((open) => !open)}
-              >
-                {isMobileChannelListOpen ? 'Open chat' : 'Channels'}
-              </button>
             </div>
-            {isMobileChannelListOpen ? (
-              <div className="mobile-channel-list" aria-label="Discord channels">
-                {discordChannels.map((category) => (
-                  <div key={category.category} className="mobile-channel-category">
-                    <h3>{category.category}</h3>
-                    {category.channels.map((channel) => (
-                      <button
-                        type="button"
-                        className={`mobile-channel-row w-full text-left ${activeChannel.id === channel.id ? 'mobile-channel-row-active' : ''}`}
-                        key={channel.id}
-                        aria-label={`Open ${channel.name} preview`}
-                        onClick={() => setActiveChannel(channel)}
-                      >
-                        <span className="mobile-channel-type" aria-hidden="true">{channel.type === 'voice' ? '◖' : '#'}</span>
-                        <span className="min-w-0 flex-1 truncate">{channel.name}</span>
-                        {channel.id === 'general' && <span className="mobile-channel-badge">3</span>}
-                      </button>
-                    ))}
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <>
-                <div className="mobile-discord-mobile-header">
-                  <span className="truncate text-xs font-semibold"># {activeChannel.name}</span>
-                  <span className="shrink-0 text-[10px] text-white/45">Community chat</span>
-                </div>
-                <div className="mobile-discord-gated-chat" aria-label="Locked chat preview">
-                  <div className="mobile-discord-blurred-messages" aria-hidden="true">
-                    {[0, 1, 2, 3].map((item) => (
-                      <div className="mobile-discord-message-shape" key={item}>
-                        <span className="mobile-discord-message-avatar" />
-                        <span className="mobile-discord-message-lines"><i /><i /><i /></span>
+            <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
+              <div
+                className={`flex flex-row h-full transition-all duration-300 ease-in-out ${isMobileChannelListOpen ? 'w-full' : 'w-full'}`}
+                style={{ transitionProperty: 'width' }}
+              >
+                {isMobileChannelListOpen ? (
+                  <>
+                    <div className="mobile-channel-list w-[75%] border-r border-white/10 overflow-y-auto scroll-smooth transition-all duration-300" aria-label="Discord channels">
+                      {discordChannels.map((category) => (
+                        <div key={category.category} className="mobile-channel-category">
+                          <h3>{category.category}</h3>
+                          <div className="space-y-0.5">
+                            {category.channels.map((channel) => (
+                              <button
+                                type="button"
+                                className={`mobile-channel-row w-full text-left ${activeChannel.id === channel.id ? 'mobile-channel-row-active' : ''}`}
+                                key={channel.id}
+                                aria-label={`Open ${channel.name} preview`}
+                                onClick={() => {
+                                  setActiveChannel(channel);
+                                  setIsMobileChannelListOpen(false);
+                                }}
+                              >
+                                <span className="mobile-channel-type" aria-hidden="true">{channel.type === 'voice' ? '◖' : '#'}</span>
+                                <span className="min-w-0 flex-1 truncate">{channel.name}</span>
+                                {channel.id === 'general' && <span className="mobile-channel-badge">3</span>}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                    <div
+                      className="w-[25%] bg-[#313338] overflow-hidden border-r border-white/5 transition-all duration-300"
+                      onClick={() => setIsMobileChannelListOpen(false)}
+                    >
+                      <div className="mobile-discord-blurred-messages" aria-hidden="true">
+                        {[0, 1, 2, 3].map((item) => (
+                          <div className="mobile-discord-message-shape" key={item}>
+                            <span className="mobile-discord-message-avatar" />
+                            <span className="mobile-discord-message-lines"><i /><i /><i /></span>
+                          </div>
+                        ))}
                       </div>
-                    ))}
+                    </div>
+                  </>
+                ) : (
+                  <div className="flex-1 w-full relative h-full transition-all duration-300">
+                    <div className="mobile-discord-mobile-header">
+                      <span className="truncate text-xs font-semibold"># {activeChannel.name}</span>
+                      <span className="shrink-0 text-[10px] text-white/45">Community chat</span>
+                    </div>
+                    <div className="mobile-discord-gated-chat flex-1 overflow-hidden" aria-label="Locked chat preview">
+                      <div className="mobile-discord-blurred-messages" aria-hidden="true">
+                        {[0, 1, 2, 3].map((item) => (
+                          <div className="mobile-discord-message-shape" key={item}>
+                            <span className="mobile-discord-message-avatar" />
+                            <span className="mobile-discord-message-lines"><i /><i /><i /></span>
+                          </div>
+                        ))}
+                      </div>
+                      <div className="mobile-discord-gate">
+                        <p>For full access join our real Discord server</p>
+                        <a href="https://discord.gg/XKWYSRdGZW" target="_blank" rel="noopener noreferrer">Join Discord</a>
+                      </div>
+                    </div>
                   </div>
-                  <div className="mobile-discord-gate">
-                    <p>For full access join our real Discord server</p>
-                    <a href="https://discord.gg/XKWYSRdGZW" target="_blank" rel="noopener noreferrer">Join Discord</a>
-                  </div>
-                </div>
-              </>
-            )}
+                )}
+              </div>
+            </div>
             <div className="mobile-discord-user">
               <span className="mobile-discord-avatar" aria-hidden="true">D</span>
               <span className="mobile-discord-user-copy">
@@ -201,6 +242,20 @@ const DiscordShowcase = () => {
           </div>
         </div>
         <div className="mobile-false-ending" aria-hidden="true" />
+
+        <div className="relative w-full overflow-hidden">
+          <img
+            ref={imageRef}
+            src="/22.jpeg"
+            alt="Workspace Background"
+            className="w-full h-auto object-cover"
+            style={{
+              marginTop: '260px',
+              filter: 'blur(4px)',
+              transition: 'filter 0.3s ease'
+            }}
+          />
+        </div>
       </div>
 
       <div className="hidden md:contents">
@@ -419,6 +474,9 @@ const DiscordShowcase = () => {
         .custom-scrollbar::-webkit-scrollbar-thumb {
           background: rgba(255,255,255,0.1);
           border-radius: 10px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+          background: rgba(255,255,255,0.2);
         }
       `}</style>
     </section>
