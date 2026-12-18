@@ -21,7 +21,7 @@
 
 html,
 body {
-  background: #d1d5db;
+  background: #dcdcdc;
   color: var(--foreground);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
@@ -29,6 +29,7 @@ body {
   min-height: 100dvh;
   margin: 0;
   padding: 0;
+  transition: background-color 300ms ease;
   /* Ensure no height restrictions on html/body to allow native scroll */
 }
 

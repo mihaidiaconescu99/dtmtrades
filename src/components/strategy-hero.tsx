@@ -53,7 +53,7 @@ export default function StrategyHero() {
 
   return (
     <section id="strategy" ref={(node) => { sectionRef.current = node; }} className="mobile-order-strategy relative h-[500vh] overflow-clip bg-black">
-      <div className="mobile-strategy-stage sticky top-0 flex h-[50vh] w-full items-center justify-center overflow-hidden md:h-screen">
+      <div className="mobile-strategy-stage sticky top-0 flex w-full items-center justify-center overflow-hidden md:h-screen">
         <div className="mobile-strategy-inner mx-auto flex h-full w-full max-w-[1480px] items-center justify-center gap-8 px-0 md:gap-10 md:px-6">
           <div className="mobile-strategy-video-slot flex-[4] w-full">
             <HeroVideo
