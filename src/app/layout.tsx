@@ -23,7 +23,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className="antialiased bg-[#000000]">
+      <body className="antialiased">
         <AmbientGlow />
         <Navbar />
         {children}
