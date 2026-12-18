@@ -36,8 +36,7 @@ body {
 
 body {
   position: relative;
-  overflow-x: hidden;
-  /* Removed overflow: hidden or height: 100vh to allow window scroll */
+  overflow-x: clip;
 }
 
 @keyframes toast-in {
@@ -463,13 +462,11 @@ option {
     background: #000000;
   }
 
-  .mobile-order-strategy {
-    height: 500vh;
-    overflow-x: clip;
-    overflow-y: visible;
-  }
+  .mobile-order-strategy { height: 100lvh; overflow-x: clip; overflow-y: visible; }
 
   .mobile-strategy-stage {
+    position: relative;
+    top: auto;
     height: 100vh;
     height: 100lvh;
     width: 100vw;
@@ -484,22 +481,24 @@ option {
     position: relative;
     display: block;
     width: 100%;
+    height: 100%;
     max-width: none;
     padding: 0;
   }
 
   .mobile-strategy-video-slot {
-    position: absolute;
-    inset: calc(-1 * env(safe-area-inset-top)) 0 calc(-1 * env(safe-area-inset-bottom));
+    position: relative;
+    inset: auto;
     display: block;
     width: 100%;
-    height: auto;
+    height: calc(100lvh + env(safe-area-inset-top) + env(safe-area-inset-bottom));
+    margin-block: calc(-1 * env(safe-area-inset-top)) calc(-1 * env(safe-area-inset-bottom));
     overflow: visible;
   }
 
   .mobile-video-frame {
-    position: absolute;
-    inset: 0;
+    position: relative;
+    inset: auto;
     width: 100%;
     height: 100%;
     max-height: none;
