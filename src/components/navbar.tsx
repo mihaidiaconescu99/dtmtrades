@@ -57,7 +57,7 @@ export default function Navbar() {
   }, [mobileMenuOpen]);
 
   return (
-    <nav className="pointer-events-auto fixed inset-x-0 top-0 z-[9999] md:z-50 md:border-b md:border-white/[0.09] md:bg-[#000000]">
+    <nav className="pointer-events-auto fixed inset-x-0 top-0 z-[9999] md:z-50 md:border-b md:border-white/[0.09] bg-[#000000]">
       <div className="pointer-events-auto mx-auto hidden h-[72px] max-w-[1480px] items-center justify-between gap-6 px-5 sm:px-8 md:flex">
         <Link href="/#strategy" className="shrink-0 text-lg font-semibold tracking-[-0.06em] text-white">DTM<span className="text-zinc-500">/</span>Trades</Link>
         <div className="hidden items-center gap-1 md:flex">

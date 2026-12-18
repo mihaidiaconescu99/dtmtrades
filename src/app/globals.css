@@ -27,6 +27,7 @@ body {
   -moz-osx-font-smoothing: grayscale;
   position: relative;
   overflow-x: hidden;
+  min-height: 100dvh;
 }
 
 @keyframes toast-in {
