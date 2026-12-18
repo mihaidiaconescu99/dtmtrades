@@ -79,7 +79,11 @@ export default function HeroVideo({ onUpdate, scrollContainerRef }: HeroVideoPro
       if (!container) return;
 
       const rect = container.getBoundingClientRect();
-      const scrollDistance = Math.max(rect.height - window.innerHeight, 1);
+      const stage = mobileViewportRef.current
+        ? container.querySelector<HTMLElement>(".mobile-strategy-stage")
+        : null;
+      const viewportHeight = stage?.getBoundingClientRect().height ?? window.innerHeight;
+      const scrollDistance = Math.max(rect.height - viewportHeight, 1);
       const progress = Math.min(1, Math.max(0, -rect.top / scrollDistance));
       targetProgressRef.current = progress;
     };
@@ -118,7 +122,7 @@ export default function HeroVideo({ onUpdate, scrollContainerRef }: HeroVideoPro
       updateTargetProgress();
 
       const video = videoRef.current;
-      if (video && readyRef.current && durationRef.current > 0) {
+      if (video && readyRef.current && durationRef.current > 0 && (!mobileViewportRef.current || mobileDecoderUnlocked)) {
         const mobile = mobileViewportRef.current;
         const snapThreshold = 0.008;
         if (mobile && pendingSeekAtRef.current > 0 && performance.now() - pendingSeekAtRef.current > 1700) {
@@ -156,8 +160,8 @@ export default function HeroVideo({ onUpdate, scrollContainerRef }: HeroVideoPro
         const nextTime = Math.min(durationRef.current, Math.max(0, smoothProgressRef.current * durationRef.current));
 
         // Seeking guards
-        const mobileSeekCanRefresh = mobile && video.seeking && performance.now() - lastSeekAtRef.current > 240;
-        if (!fallbackPlayingRef.current && (!video.seeking || mobileSeekCanRefresh) &&
+        const minimumSeekInterval = mobile ? 70 : 0;
+        if (!fallbackPlayingRef.current && !video.seeking && performance.now() - lastSeekAtRef.current >= minimumSeekInterval &&
             Math.abs(video.currentTime - nextTime) >= 0.035 &&
             Math.abs(nextTime - lastSeekRef.current) >= 0.035) {
           try {

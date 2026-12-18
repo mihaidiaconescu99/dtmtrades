@@ -54,25 +54,21 @@ export default function StrategyHero() {
 
   useEffect(() => {
     const mobileQuery = window.matchMedia('(max-width: 767.98px)');
-    let frame = 0;
 
     const updateStagePosition = () => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => {
-        const section = sectionRef.current;
-        const stage = stageRef.current;
-        if (!section || !stage) return;
+      const section = sectionRef.current;
+      const stage = stageRef.current;
+      if (!section || !stage) return;
 
-        if (!mobileQuery.matches) {
-          stage.style.transform = '';
-          return;
-        }
+      if (!mobileQuery.matches) {
+        stage.style.transform = '';
+        return;
+      }
 
-        const sectionTop = section.getBoundingClientRect().top;
-        const maxOffset = Math.max(section.offsetHeight - stage.offsetHeight, 0);
-        const offset = Math.min(maxOffset, Math.max(0, -sectionTop));
-        stage.style.transform = `translate3d(0, ${offset}px, 0)`;
-      });
+      const sectionTop = section.getBoundingClientRect().top;
+      const maxOffset = Math.max(section.offsetHeight - stage.offsetHeight, 0);
+      const offset = Math.min(maxOffset, Math.max(0, -sectionTop));
+      stage.style.transform = `translate3d(0, ${offset}px, 0)`;
     };
 
     window.addEventListener('scroll', updateStagePosition, { passive: true });
@@ -81,7 +77,6 @@ export default function StrategyHero() {
     updateStagePosition();
 
     return () => {
-      cancelAnimationFrame(frame);
       window.removeEventListener('scroll', updateStagePosition);
       window.removeEventListener('resize', updateStagePosition);
       mobileQuery.removeEventListener('change', updateStagePosition);
