@@ -14,9 +14,16 @@ export default function HeroVideo({ onUpdate, scrollContainerRef }: HeroVideoPro
   const targetProgressRef = useRef(0);
   const smoothProgressRef = useRef(0);
   const lastSeekRef = useRef(-1);
+  const lastSeekAtRef = useRef(0);
+  const pendingSeekTimeRef = useRef(-1);
+  const pendingSeekAtRef = useRef(0);
+  const lastPresentedTimeRef = useRef(-1);
   const durationRef = useRef(0);
   const readyRef = useRef(false);
   const mobileViewportRef = useRef(false);
+  const fallbackPlayingRef = useRef(false);
+  const slowSeekCountRef = useRef(0);
+  const slowSeekAtRef = useRef(0);
   const lastProgressEventRef = useRef(-1);
   const frameRef = useRef<number | null>(null);
   const onUpdateRef = useRef(onUpdate);
@@ -33,6 +40,7 @@ export default function HeroVideo({ onUpdate, scrollContainerRef }: HeroVideoPro
 
     durationRef.current = video.duration;
     readyRef.current = true;
+    slowSeekCountRef.current = 0;
   };
 
   useEffect(() => {
@@ -52,32 +60,19 @@ export default function HeroVideo({ onUpdate, scrollContainerRef }: HeroVideoPro
       }
     }
 
-    const updateMobilePlaybackProgress = () => {
-      if (!mobileQuery.matches || !loadedVideo || durationRef.current <= 0) return;
-      const progress = Math.min(1, Math.max(0, loadedVideo.currentTime / durationRef.current));
-      onUpdateRef.current(loadedVideo.currentTime, durationRef.current, progress);
-      const progressBucket = Math.round(progress * 100);
-      if (progressBucket !== lastProgressEventRef.current) {
-        lastProgressEventRef.current = progressBucket;
-        window.dispatchEvent(new CustomEvent('dtm:strategy-progress', { detail: progress }));
-      }
-    };
-
-    const startMobilePlayback = () => {
-      if (!mobileQuery.matches || !loadedVideo || loadedVideo.readyState < HTMLMediaElement.HAVE_CURRENT_DATA || !loadedVideo.paused) return;
-      loadedVideo.muted = true;
-      loadedVideo.loop = true;
-      void loadedVideo.play().then(() => {
-        setShowPlaybackFallback(false);
-      }).catch(() => {
-        setShowPlaybackFallback(true);
+    let videoFrameCallbackId: number | null = null;
+    const watchPresentedFrames = () => {
+      if (!loadedVideo?.requestVideoFrameCallback) return;
+      videoFrameCallbackId = loadedVideo.requestVideoFrameCallback((_now, metadata) => {
+        lastPresentedTimeRef.current = metadata.mediaTime;
+        if (pendingSeekTimeRef.current >= 0 && Math.abs(metadata.mediaTime - pendingSeekTimeRef.current) < 0.3) {
+          pendingSeekTimeRef.current = -1;
+          pendingSeekAtRef.current = 0;
+        }
+        watchPresentedFrames();
       });
     };
-
-    loadedVideo?.addEventListener('loadeddata', startMobilePlayback);
-    loadedVideo?.addEventListener('canplay', startMobilePlayback);
-    loadedVideo?.addEventListener('timeupdate', updateMobilePlaybackProgress);
-    startMobilePlayback();
+    watchPresentedFrames();
 
     const updateTargetProgress = () => {
       const container = scrollContainerRef.current;
@@ -89,6 +84,32 @@ export default function HeroVideo({ onUpdate, scrollContainerRef }: HeroVideoPro
       targetProgressRef.current = progress;
     };
 
+    let mobileDecoderUnlocked = false;
+    let mobileDecoderUnlockPending = false;
+    const unlockMobileDecoder = () => {
+      if (mobileDecoderUnlocked || mobileDecoderUnlockPending || !mobileQuery.matches || !loadedVideo || loadedVideo.readyState < HTMLMediaElement.HAVE_METADATA) return;
+      mobileDecoderUnlockPending = true;
+      // iOS Safari can expose metadata while keeping a paused video decoder
+      // dormant. A muted play/pause handshake from the user's scroll gesture
+      // primes it so subsequent currentTime seeks can present frames.
+      loadedVideo.muted = true;
+      void loadedVideo.play().then(() => {
+        loadedVideo.pause();
+        mobileDecoderUnlocked = true;
+        mobileDecoderUnlockPending = false;
+        updateTargetProgress();
+      }).catch((e) => {
+        console.error("Failed to prime mobile video:", e);
+        mobileDecoderUnlockPending = false;
+        setShowPlaybackFallback(true);
+      });
+    };
+    // Keep retrying on real gestures. Safari can fire the first touch before
+    // metadata has arrived, so a one-shot listener can miss its only chance.
+    window.addEventListener('touchstart', unlockMobileDecoder, { passive: true });
+    window.addEventListener('click', unlockMobileDecoder, { passive: true });
+    window.addEventListener('scroll', unlockMobileDecoder, { passive: true });
+
     window.addEventListener('scroll', updateTargetProgress, { passive: true });
     window.addEventListener('resize', updateTargetProgress);
     updateTargetProgress();
@@ -97,22 +118,75 @@ export default function HeroVideo({ onUpdate, scrollContainerRef }: HeroVideoPro
       updateTargetProgress();
 
       const video = videoRef.current;
-      if (video && readyRef.current && durationRef.current > 0 && !mobileViewportRef.current) {
-        smoothProgressRef.current += (targetProgressRef.current - smoothProgressRef.current) * 0.12;
+      if (video && readyRef.current && durationRef.current > 0) {
+        const mobile = mobileViewportRef.current;
+        const snapThreshold = 0.008;
+        if (mobile && pendingSeekAtRef.current > 0 && performance.now() - pendingSeekAtRef.current > 1700) {
+          const targetNotPresented = lastPresentedTimeRef.current < 0 || Math.abs(lastPresentedTimeRef.current - pendingSeekTimeRef.current) > 0.3;
+          if (targetNotPresented) setShowPlaybackFallback(true);
+          pendingSeekAtRef.current = 0;
+          pendingSeekTimeRef.current = -1;
+        }
+        if (mobile && !fallbackPlayingRef.current && video.seeking) {
+          const now = performance.now();
+          if (slowSeekAtRef.current === 0) slowSeekAtRef.current = now;
+          if (now - slowSeekAtRef.current > 1200) {
+            setShowPlaybackFallback(true);
+          }
+        } else if (mobile && slowSeekAtRef.current > 0) {
+          if (performance.now() - slowSeekAtRef.current > 450) {
+            slowSeekCountRef.current += 1;
+            if (slowSeekCountRef.current >= 3) setShowPlaybackFallback(true);
+          } else {
+            slowSeekCountRef.current = 0;
+          }
+          slowSeekAtRef.current = 0;
+        }
+
+        if (!fallbackPlayingRef.current) {
+          // Keep mobile seeks directly tied to the finger. iOS Safari can lag
+          // behind when each requested frame is still being decoded.
+          const smoothing = mobile ? 1 : 0.12;
+          smoothProgressRef.current += (targetProgressRef.current - smoothProgressRef.current) * smoothing;
+          if (mobile && Math.abs(targetProgressRef.current - smoothProgressRef.current) < snapThreshold) {
+            smoothProgressRef.current = targetProgressRef.current;
+          }
+        }
 
         const nextTime = Math.min(durationRef.current, Math.max(0, smoothProgressRef.current * durationRef.current));
-        if (!video.seeking && Math.abs(video.currentTime - nextTime) >= 0.035 && Math.abs(nextTime - lastSeekRef.current) >= 0.035) {
+
+        // Seeking guards
+        const mobileSeekCanRefresh = mobile && video.seeking && performance.now() - lastSeekAtRef.current > 240;
+        if (!fallbackPlayingRef.current && (!video.seeking || mobileSeekCanRefresh) &&
+            Math.abs(video.currentTime - nextTime) >= 0.035 &&
+            Math.abs(nextTime - lastSeekRef.current) >= 0.035) {
           try {
             lastSeekRef.current = nextTime;
+            lastSeekAtRef.current = performance.now();
+            if (mobile) {
+              pendingSeekTimeRef.current = nextTime;
+              pendingSeekAtRef.current = performance.now();
+            }
             const seekableVideo = video as HTMLVideoElement & { fastSeek?: (time: number) => void };
-            if (typeof seekableVideo.fastSeek === 'function') {
+            if (!mobile && typeof seekableVideo.fastSeek === 'function') {
               seekableVideo.fastSeek(nextTime);
             } else {
               video.currentTime = nextTime;
             }
             onUpdateRef.current(nextTime, durationRef.current, smoothProgressRef.current);
-          } catch (error) {
-            console.error("Failed to seek video:", error);
+            if (mobile) {
+              const progressBucket = Math.round(smoothProgressRef.current * 100);
+              if (progressBucket !== lastProgressEventRef.current) {
+                lastProgressEventRef.current = progressBucket;
+                window.dispatchEvent(new CustomEvent('dtm:strategy-progress', { detail: smoothProgressRef.current }));
+              }
+            }
+          } catch (e) {
+            console.error("Failed to seek video:", e);
+            if (mobile) {
+              slowSeekCountRef.current += 1;
+              if (slowSeekCountRef.current >= 3) setShowPlaybackFallback(true);
+            }
           }
         }
       }
@@ -124,10 +198,12 @@ export default function HeroVideo({ onUpdate, scrollContainerRef }: HeroVideoPro
 
     return () => {
       if (frameRef.current !== null) cancelAnimationFrame(frameRef.current);
-      loadedVideo?.removeEventListener('loadeddata', startMobilePlayback);
-      loadedVideo?.removeEventListener('canplay', startMobilePlayback);
-      loadedVideo?.removeEventListener('timeupdate', updateMobilePlaybackProgress);
+      if (videoFrameCallbackId !== null && loadedVideo?.cancelVideoFrameCallback) {
+        loadedVideo.cancelVideoFrameCallback(videoFrameCallbackId);
+      }
       window.removeEventListener('scroll', updateTargetProgress);
+      window.removeEventListener('scroll', unlockMobileDecoder);
+      window.removeEventListener('touchstart', unlockMobileDecoder);
       window.removeEventListener('resize', updateTargetProgress);
       mobileQuery.removeEventListener('change', updateViewportMode);
     };
@@ -136,10 +212,12 @@ export default function HeroVideo({ onUpdate, scrollContainerRef }: HeroVideoPro
   const startFallbackPlayback = async () => {
     const video = videoRef.current;
     if (!video) return;
+    fallbackPlayingRef.current = true;
     setFallbackPlaying(true);
     try {
       await video.play();
     } catch {
+      fallbackPlayingRef.current = false;
       setFallbackPlaying(false);
     }
   };
@@ -164,6 +242,12 @@ export default function HeroVideo({ onUpdate, scrollContainerRef }: HeroVideoPro
         }}
         onSeeked={() => {
           if (mobileViewportRef.current) setShowMobilePoster(false);
+          slowSeekAtRef.current = 0;
+          lastSeekAtRef.current = 0;
+          if (typeof videoRef.current?.requestVideoFrameCallback !== 'function') {
+            pendingSeekAtRef.current = 0;
+            pendingSeekTimeRef.current = -1;
+          }
         }}
         onError={() => {
           readyRef.current = false;

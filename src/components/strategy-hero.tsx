@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import HeroVideo from '@/components/HeroVideo';
 import FaceFlipTitle from '@/components/FaceFlipTitle';
 
@@ -48,12 +48,49 @@ function SocialIcon({ type }: { type: string }) {
 
 export default function StrategyHero() {
   const sectionRef = useRef<HTMLElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
 
+  useEffect(() => {
+    const mobileQuery = window.matchMedia('(max-width: 767.98px)');
+    let frame = 0;
+
+    const updateStagePosition = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const section = sectionRef.current;
+        const stage = stageRef.current;
+        if (!section || !stage) return;
+
+        if (!mobileQuery.matches) {
+          stage.style.transform = '';
+          return;
+        }
+
+        const sectionTop = section.getBoundingClientRect().top;
+        const maxOffset = Math.max(section.offsetHeight - stage.offsetHeight, 0);
+        const offset = Math.min(maxOffset, Math.max(0, -sectionTop));
+        stage.style.transform = `translate3d(0, ${offset}px, 0)`;
+      });
+    };
+
+    window.addEventListener('scroll', updateStagePosition, { passive: true });
+    window.addEventListener('resize', updateStagePosition);
+    mobileQuery.addEventListener('change', updateStagePosition);
+    updateStagePosition();
+
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', updateStagePosition);
+      window.removeEventListener('resize', updateStagePosition);
+      mobileQuery.removeEventListener('change', updateStagePosition);
+    };
+  }, []);
+
   return (
     <section id="strategy" ref={(node) => { sectionRef.current = node; }} className="mobile-order-strategy relative h-[500vh] overflow-clip bg-black">
-      <div className="mobile-strategy-stage sticky top-0 flex w-full items-center justify-center overflow-hidden md:h-screen">
+      <div ref={stageRef} className="mobile-strategy-stage sticky top-0 flex w-full items-center justify-center overflow-hidden md:h-screen">
         <div className="mobile-strategy-inner mx-auto flex h-full w-full max-w-[1480px] items-center justify-center gap-8 px-0 md:gap-10 md:px-6">
           <div className="mobile-strategy-video-slot flex-[4] w-full">
             <HeroVideo
