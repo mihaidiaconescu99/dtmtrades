@@ -462,7 +462,7 @@ option {
     background: #000000;
   }
 
-  .mobile-order-strategy { height: 500vh; overflow-x: clip; overflow-y: visible; }
+  .mobile-order-strategy { height: 700vh; overflow-x: clip; overflow-y: visible; }
 
   .mobile-strategy-stage {
     position: absolute;

@@ -263,7 +263,7 @@ export default function HeroVideo({ onUpdate, scrollContainerRef }: HeroVideoPro
         controls={fallbackPlaying}
         style={{ transform: 'translateZ(0)' }}
       >
-      <source src="/videos/strategy-replay-scrub-ios.mp4" type="video/mp4" />
+      <source src="/videos/strategy-replay-scrub-ios-v2.mp4" type="video/mp4" />
         <source src="/videos/strategy-replay.mp4" type="video/mp4" />
       </video>
 

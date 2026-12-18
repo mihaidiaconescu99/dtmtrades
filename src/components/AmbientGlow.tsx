@@ -18,9 +18,9 @@ export default function AmbientGlow() {
       if (containerRef.current) {
         const scrollY = window.scrollY;
         const windowHeight = window.innerHeight;
-        // Normalize scroll progress to 0-1 based on a 500vh height (matching the strategy section)
+        // Normalize scroll progress to 0-1 based on a 700vh mobile strategy section
         // We use a multiplier to ensure the transition feels complete by the time the user reaches the bottom.
-        const progress = Math.min(1, scrollY / (windowHeight * 4.5));
+        const progress = Math.min(1, scrollY / (windowHeight * 6.5));
         targetProgress.current = progress;
       }
     };
