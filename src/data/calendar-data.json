@@ -1,0 +1,42 @@
+[
+  {
+    "id": "event-1",
+    "time": "2026-12-15 08:30",
+    "currency": "USD",
+    "eventName": "Non-Farm Payrolls",
+    "impact": "High",
+    "previous": "210k",
+    "forecast": "180k",
+    "actual": null
+  },
+  {
+    "id": "event-2",
+    "time": "2026-12-15 10:00",
+    "currency": "EUR",
+    "eventName": "CPI (Flash)",
+    "impact": "High",
+    "previous": "2.9%",
+    "forecast": "3.1%",
+    "actual": null
+  },
+  {
+    "id": "event-3",
+    "time": "2026-12-15 13:00",
+    "currency": "GBP",
+    "eventName": "Retail Sales",
+    "impact": "Medium",
+    "previous": "0.2%",
+    "forecast": "0.1%",
+    "actual": null
+  },
+  {
+    "id": "event-4",
+    "time": "2026-12-15 14:00",
+    "currency": "USD",
+    "eventName": "Fed Interest Rate Decision",
+    "impact": "High",
+    "previous": "5.25%",
+    "forecast": "5.25%",
+    "actual": null
+  }
+]
