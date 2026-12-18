@@ -463,7 +463,11 @@ option {
     background: #000000;
   }
 
-  .mobile-order-strategy { height: 500vh; }
+  .mobile-order-strategy {
+    height: 500vh;
+    overflow-x: clip;
+    overflow-y: visible;
+  }
 
   .mobile-strategy-stage {
     height: 100vh;
@@ -471,6 +475,7 @@ option {
     height: 100dvh;
     width: 100vw;
     background: var(--browser-surface);
+    overflow: visible;
     align-items: stretch;
     justify-content: stretch;
     padding: 0;
@@ -486,10 +491,11 @@ option {
 
   .mobile-strategy-video-slot {
     position: absolute;
-    inset: 0;
+    inset: calc(-1 * env(safe-area-inset-top)) 0 calc(-1 * env(safe-area-inset-bottom));
     display: block;
     width: 100%;
-    height: 100%;
+    height: auto;
+    overflow: visible;
   }
 
   .mobile-video-frame {
