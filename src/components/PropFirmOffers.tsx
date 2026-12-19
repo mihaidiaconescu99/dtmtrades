@@ -80,9 +80,11 @@ export default function PropFirmOffers() {
                       onClick={() => void copyCode(firm.id)}
                       aria-label={copiedId === firm.id ? "Discount code DTM copied" : "Copy discount code DTM"}
                     >
-                      <span>{copiedId === firm.id ? "COPIED" : "USE CODE"}</span>
-                      <strong>DTM</strong>
-                      {copiedId === firm.id ? <Check size={17} aria-hidden="true" /> : <Copy size={17} aria-hidden="true" />}
+                      <span className="prop-firm-copy-label">{copiedId === firm.id ? "Copied" : "Use Code"}</span>
+                      <span className="prop-firm-code-badge">
+                        <strong>DTM</strong>
+                        {copiedId === firm.id ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
+                      </span>
                     </button>
                   </div>
                 </div>
