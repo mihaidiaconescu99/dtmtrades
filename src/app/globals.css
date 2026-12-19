@@ -125,6 +125,77 @@ option {
   color: #ffffff;
 }
 
+.prop-firm-offers {
+  width: min(100% - 40px, 1180px);
+  margin: 34px auto 80px;
+}
+
+.prop-firm-offers-heading { margin: 0 auto 28px; text-align: center; }
+.prop-firm-offers-heading p { color: #a1a1aa; font-size: 10px; font-weight: 700; letter-spacing: 0.24em; }
+.prop-firm-offers-heading h2 { margin-top: 8px; color: #fff; font-size: clamp(24px, 4vw, 36px); font-weight: 600; letter-spacing: -0.04em; }
+.prop-firm-offers-heading span { display: block; margin-top: 8px; color: #a1a1aa; font-size: 13px; }
+.prop-firm-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.prop-firm-card-perspective { perspective: 1100px; }
+.prop-firm-card {
+  --tilt-x: 0deg;
+  --tilt-y: 0deg;
+  --card-depth: 12px;
+  --card-half-depth: 6px;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  transform: rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
+  transform-style: preserve-3d;
+  transition: transform 580ms cubic-bezier(0.18, 0.72, 0.2, 1) 150ms;
+  will-change: transform;
+}
+.prop-firm-card.is-tilting { transition-delay: 0ms; transition-duration: 110ms; transition-timing-function: ease-out; }
+.prop-firm-card-back,
+.prop-firm-card-front { position: absolute; inset: 0; overflow: hidden; border-radius: 17px; }
+.prop-firm-card-back { transform: translateZ(calc(0px - var(--card-half-depth))); background: #090a0d; box-shadow: 0 18px 34px rgba(0,0,0,0.42); }
+.prop-firm-card-edge { position: absolute; z-index: 1; pointer-events: none; }
+.prop-firm-card-edge-right {
+  top: 0;
+  right: calc(0px - var(--card-depth));
+  width: var(--card-depth);
+  height: 100%;
+  transform: rotateY(90deg);
+  transform-origin: left center;
+  background: linear-gradient(90deg, rgba(255,255,255,0.52), rgba(115,125,145,0.32) 24%, rgba(12,14,20,0.94));
+}
+.prop-firm-card-edge-bottom {
+  right: 0;
+  bottom: calc(0px - var(--card-depth));
+  left: 0;
+  height: var(--card-depth);
+  transform: rotateX(-90deg);
+  transform-origin: center top;
+  background: linear-gradient(180deg, rgba(255,255,255,0.48), rgba(86,92,106,0.42) 25%, rgba(8,9,12,0.98));
+}
+.prop-firm-card-front { transform: translateZ(var(--card-half-depth)); border: 1px solid rgba(255,255,255,0.13); background: #101114; }
+.prop-firm-card-front::after { position: absolute; inset: 45% 0 0; background: linear-gradient(180deg, transparent, rgba(0,0,0,0.7)); content: ''; pointer-events: none; }
+.prop-firm-card-front img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.prop-firm-card-actions { position: absolute; z-index: 1; right: 10px; bottom: 10px; left: 10px; display: flex; gap: 8px; }
+.prop-firm-site-button,
+.prop-firm-copy-button {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255,255,255,0.17);
+  background: rgba(15,17,22,0.82);
+  color: #fff;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+.prop-firm-site-button { width: 44px; flex: 0 0 44px; border-radius: 12px; transition: background 160ms ease, border-color 160ms ease; }
+.prop-firm-site-button:hover { border-color: rgba(255,255,255,0.4); background: rgba(38,41,49,0.94); }
+.prop-firm-copy-button { flex: 1; gap: 9px; border-radius: 12px; cursor: pointer; transition: background 160ms ease, border-color 160ms ease; }
+.prop-firm-copy-button span { color: rgba(255,255,255,0.7); font-size: 9px; font-weight: 700; letter-spacing: 0.11em; }
+.prop-firm-copy-button strong { font-size: 14px; letter-spacing: 0.08em; }
+.prop-firm-copy-button:hover,
+.prop-firm-copy-button.is-copied { border-color: rgba(255,255,255,0.42); background: rgba(45,48,57,0.96); }
+
 @media (max-width: 767.98px) {
   .home-page {
     display: flex;
@@ -134,7 +205,8 @@ option {
   .mobile-order-strategy { order: 1; }
   .mobile-order-discord { order: 2; }
   .mobile-order-certificates { order: 3; }
-  .mobile-order-traders { order: 4; }
+  .mobile-order-prop-firms { order: 4; }
+  .mobile-order-traders { order: 5; }
   .mobile-order-discord { padding: 0; }
   .mobile-socials { position: absolute; left: 50%; transform: translateX(-50%); }
 
@@ -233,6 +305,17 @@ option {
     background: #1e1f22;
     box-shadow: 0 24px 70px rgba(0,0,0,0.55);
   }
+
+  .prop-firm-offers { width: calc(100% - 32px); margin: 22px auto 58px; }
+  .prop-firm-offers-heading { margin-bottom: 20px; }
+  .prop-firm-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 10px; }
+  .prop-firm-card-perspective { perspective: 800px; }
+  .prop-firm-card { --card-depth: 8px; --card-half-depth: 4px; }
+  .prop-firm-card-actions { right: 7px; bottom: 7px; left: 7px; gap: 6px; }
+  .prop-firm-site-button { width: 36px; min-height: 36px; flex-basis: 36px; border-radius: 10px; }
+  .prop-firm-copy-button { min-height: 36px; gap: 6px; border-radius: 10px; }
+  .prop-firm-copy-button span { font-size: 7px; }
+  .prop-firm-copy-button strong { font-size: 12px; }
 
   .mobile-discord-rail {
     display: flex;
@@ -483,8 +566,7 @@ option {
   .mobile-discord-gate a { display: inline-flex; min-height: 38px; align-items: center; border-radius: 999px; background: #5865f2; padding: 0 18px; color: white; font-size: 12px; font-weight: 700; }
 
   .mobile-false-ending {
-    min-height: 100vh;
-    min-height: 100svh;
+    min-height: 26svh;
     background: transparent;
   }
 

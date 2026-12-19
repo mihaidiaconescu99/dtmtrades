@@ -1,0 +1,96 @@
+"use client";
+
+import { useRef, useState } from "react";
+import { Check, Copy, ExternalLink } from "lucide-react";
+
+const firms = [
+  { id: "funded-futures-family", name: "Funded Futures Family", image: "/prop-firms/funded-futures-family.jpeg", url: "https://www.fundedfuturesfamily.com/" },
+  { id: "fundednext", name: "FundedNext", image: "/prop-firms/fundednext.jpeg", url: "https://fundednext.com/" },
+  { id: "vest-markets", name: "Vest Markets", image: "/prop-firms/vest-markets.jpeg", url: "https://www.vestmarkets.com/" },
+  { id: "apex-trader-funding", name: "Apex Trader Funding", image: "/prop-firms/apex-trader-funding.jpeg", url: "https://apextraderfunding.com/" },
+  { id: "lucid-trading", name: "Lucid Trading", image: "/prop-firms/lucid-trading.jpeg", url: "https://lucidtrading.com/" },
+  { id: "tradeify-futures", name: "Tradeify Futures", image: "/prop-firms/tradeify-futures.jpeg", url: "https://tradeify.co/" },
+];
+
+export default function PropFirmOffers() {
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const copyTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const copyCode = async (id: string) => {
+    try {
+      await navigator.clipboard.writeText("DTM");
+      setCopiedId(id);
+      if (copyTimeoutRef.current) clearTimeout(copyTimeoutRef.current);
+      copyTimeoutRef.current = setTimeout(() => setCopiedId(null), 1400);
+    } catch (error) {
+      console.error("Could not copy discount code:", error);
+    }
+  };
+
+  return (
+    <section className="mobile-order-prop-firms prop-firm-offers" aria-labelledby="prop-firm-offers-title">
+      <header className="prop-firm-offers-heading">
+        <p>PARTNER FIRMS</p>
+        <h2 id="prop-firm-offers-title">Find your next edge</h2>
+        <span>Use code DTM when you join.</span>
+      </header>
+      <div className="prop-firm-grid">
+        {firms.map((firm) => {
+          return (
+            <article className="prop-firm-card-perspective" key={firm.id}>
+              <div
+                className="prop-firm-card"
+                onMouseMove={(event) => {
+                  const bounds = event.currentTarget.getBoundingClientRect();
+                  const x = (event.clientX - bounds.left) / bounds.width - 0.5;
+                  const y = (event.clientY - bounds.top) / bounds.height - 0.5;
+                  const tiltX = -y * 9;
+                  const tiltY = x * 9;
+                  event.currentTarget.style.setProperty("--tilt-x", `${tiltX.toFixed(2)}deg`);
+                  event.currentTarget.style.setProperty("--tilt-y", `${tiltY.toFixed(2)}deg`);
+                  event.currentTarget.classList.add("is-tilting");
+                }}
+                onMouseLeave={(event) => {
+                  const card = event.currentTarget;
+                  card.classList.remove("is-tilting");
+                  card.style.setProperty("--tilt-x", "0deg");
+                  card.style.setProperty("--tilt-y", "0deg");
+                }}
+                style={{ "--tilt-x": "0deg", "--tilt-y": "0deg" } as React.CSSProperties}
+              >
+                <div className="prop-firm-card-back" aria-hidden="true" />
+                <div className="prop-firm-card-edge prop-firm-card-edge-right" aria-hidden="true" />
+                <div className="prop-firm-card-edge prop-firm-card-edge-bottom" aria-hidden="true" />
+                <div className="prop-firm-card-front">
+                  <img src={firm.image} alt={firm.name} loading="lazy" />
+                  <div className="prop-firm-card-actions">
+                    <a
+                      href={firm.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="prop-firm-site-button"
+                      aria-label={`Open ${firm.name} website in a new tab`}
+                      title={`Visit ${firm.name}`}
+                    >
+                      <ExternalLink size={17} aria-hidden="true" />
+                    </a>
+                    <button
+                      type="button"
+                      className={`prop-firm-copy-button ${copiedId === firm.id ? "is-copied" : ""}`}
+                      onClick={() => void copyCode(firm.id)}
+                      aria-label={copiedId === firm.id ? "Discount code DTM copied" : "Copy discount code DTM"}
+                    >
+                      <span>{copiedId === firm.id ? "COPIED" : "USE CODE"}</span>
+                      <strong>DTM</strong>
+                      {copiedId === firm.id ? <Check size={17} aria-hidden="true" /> : <Copy size={17} aria-hidden="true" />}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
