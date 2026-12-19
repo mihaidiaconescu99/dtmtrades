@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, ChevronUp, RefreshCw, ArrowRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ChevronUp, RefreshCw, ArrowRight, Calendar } from 'lucide-react';
 import type { CalendarEvent } from '@/lib/calendar';
 
 type Event = CalendarEvent & { marketTag?: 'Opex' | 'Rollover' };
@@ -68,7 +68,7 @@ export default function EconomicCalendar() {
     <div className="mb-8 flex flex-wrap items-center justify-between gap-4"><h1 className="text-3xl font-medium tracking-[-.05em] sm:text-5xl">Economic calendar</h1><button onClick={() => void refresh()} disabled={loading} className="inline-flex items-center gap-2 rounded-full border border-white/10 px-4 py-2 text-xs text-zinc-300 hover:bg-white/10"><RefreshCw size={14} className={loading ? 'animate-spin' : ''}/>Refresh{refreshed.current && <span className="text-zinc-500">· {refreshed.current}</span>}</button></div>
     <div className="grid gap-5 lg:grid-cols-[minmax(0,1.05fr)_minmax(360px,.95fr)]">
       <section className="rounded-[28px] border border-white/10 bg-[#0b0c0f] p-4 shadow-2xl sm:p-6" aria-label="Economic calendar">
-        <div className="flex flex-wrap items-center justify-between gap-y-3"><h2 className="w-full whitespace-nowrap text-base font-medium sm:w-auto sm:text-xl">{expanded ? <>{MONTHS[month.getMonth()]} <span className="text-zinc-500">{month.getFullYear()}</span></> : selectedDay.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'})}</h2><div className="ml-auto flex gap-2"><button onClick={() => expanded ? setMonth(new Date(month.getFullYear(), month.getMonth()-1,1)) : moveSelectedDay(-1)} aria-label={expanded?'Previous month':'Previous day'} className="grid h-9 w-9 place-items-center rounded-full border border-white/10"><ChevronLeft size={17}/></button><button onClick={() => expanded ? setMonth(new Date(month.getFullYear(), month.getMonth()+1,1)) : moveSelectedDay(1)} aria-label={expanded?'Next month':'Next day'} className="grid h-9 w-9 place-items-center rounded-full border border-white/10"><ChevronRight size={17}/></button><button onClick={() => setExpanded(v=>!v)} aria-label={expanded?'Collapse calendar':'Expand calendar'} className="grid h-9 w-9 place-items-center rounded-full border border-white/10"><ChevronUp className={expanded?'':'rotate-180'} size={17}/></button></div></div>
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-y-3"><h2 className="w-full whitespace-nowrap text-base font-medium sm:w-auto sm:text-xl">{expanded ? <>{MONTHS[month.getMonth()]} <span className="text-zinc-500">{month.getFullYear()}</span></> : selectedDay.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'})}</h2><div className="ml-auto flex gap-2"><button onClick={() => expanded ? setMonth(new Date(month.getFullYear(), month.getMonth()-1,1)) : moveSelectedDay(-1)} aria-label={expanded?'Previous month':'Previous day'} className="grid h-9 w-9 place-items-center rounded-full border border-white/10"><ChevronLeft size={17}/></button><button onClick={() => setExpanded(v=>!v)} aria-label={expanded?'Collapse calendar':'Expand calendar'} className="grid h-9 w-9 place-items-center rounded-full border border-white/10"><Calendar size={17}/></button><button onClick={() => expanded ? setMonth(new Date(month.getFullYear(), month.getMonth()+1,1)) : moveSelectedDay(1)} aria-label={expanded?'Next month':'Next day'} className="grid h-9 w-9 place-items-center rounded-full border border-white/10"><ChevronRight size={17}/></button></div></div>
         <div className="flex flex-wrap gap-2">{(['High','Medium','Low'] as const).map((impact)=><button key={impact} onClick={()=>setEnabled((v)=>({...v,[impact]:!v[impact]}))} aria-pressed={enabled[impact]} className={`flex items-center gap-2 rounded-full border px-3 py-1.5 text-[11px] transition ${enabled[impact]?'border-white/15 bg-white/[.06] text-white':'border-transparent text-zinc-600 line-through'}`}><i className={`h-2 w-2 rounded-full ${colors[impact]}`}/>{impact}</button>)}</div>
         <p className="mb-4 text-[10px] text-zinc-600">{expanded ? `Hold a date and drag to select a range · ${loading?'Loading Forex Factory…':'USD · Forex Factory'}` : loading ? 'Loading Forex Factory…' : 'USD · Forex Factory'}</p>
         {expanded && <>
@@ -83,7 +83,7 @@ export default function EconomicCalendar() {
             const impacts = [...new Set(dayEvents.map(tone))];
             return <button key={key} data-date={key} onPointerDown={() => startDrag(key)} onPointerEnter={() => { if (dragging) setRange(([start]) => [start, key]); }} onClick={() => select(key)} aria-label={`${key}${dayEvents.length ? `, ${dayEvents.length} events` : ''}`} className={`relative flex aspect-square min-h-10 touch-none flex-col items-center justify-center rounded-xl text-sm transition-all ${active ? 'bg-white text-black scale-[1.03]' : 'text-zinc-300 hover:bg-white/[.07]'} ${impacts.length ? shadows[impacts[0]] : ''}`}>
               <span>{day}</span>
-              {dayEvents.length > 0 && <span className="mt-1 flex gap-0.5">{impacts.slice(0, 3).map((impact, index) => <i key={`${impact}${index}`} className={`h-1.5 w-1.5 rounded-full ${colors[impact] ?? 'bg-zinc-400'}`} />)}</span>}
+              {dayEvents.length > 0 && <span className="mt-1 flex gap-0.5">{impacts.slice(0, 3).map((impact, index) => <i key={`${impact}${index}`} className={`h-1.5 w-1.5 rounded-full ${colors[impact] ?? 'bg-zinc-400'}`} />)}</span>
               {key === range[0] && range[0] !== range[1] && <ArrowRight className="absolute -right-2 top-1/2 h-3 w-3 animate-pulse text-white" />}
             </button>;
           })}
@@ -94,3 +94,4 @@ export default function EconomicCalendar() {
     </div>
   </section>;
 }
+```

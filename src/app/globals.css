@@ -384,7 +384,7 @@ option {
   .prop-firm-offers { width: calc(100% - 32px); margin: 22px auto 58px; }
   .prop-firm-offers-heading { margin-bottom: 20px; }
   .prop-firm-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 16px; }
-  .prop-firm-card-perspective { perspective: 520px; }
+  .prop-firm-card-perspective { perspective: 400px; }
   .prop-firm-card { --card-depth: 30px; --card-half-depth: 15px; }
   .prop-firm-card-edge { display: none; }
   .prop-firm-card-front { border-color: rgba(255,255,255,0.07); }
