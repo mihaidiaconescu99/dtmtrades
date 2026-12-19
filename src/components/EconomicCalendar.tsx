@@ -47,7 +47,21 @@ export default function EconomicCalendar() {
       <section className="rounded-[28px] border border-white/10 bg-[#0b0c0f] p-4 shadow-2xl sm:p-6" aria-label="Economic calendar">
         <div className="mb-5 flex items-center justify-between"><h2 className="text-xl font-medium">{MONTHS[month.getMonth()]} <span className="text-zinc-500">{month.getFullYear()}</span></h2><div className="flex gap-2"><button onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth()-1,1))} aria-label="Previous month" className="grid h-9 w-9 place-items-center rounded-full border border-white/10"><ChevronLeft size={17}/></button><button onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth()+1,1))} aria-label="Next month" className="grid h-9 w-9 place-items-center rounded-full border border-white/10"><ChevronRight size={17}/></button></div></div>
         <div className="grid grid-cols-7 pb-2 text-center text-[10px] uppercase tracking-wider text-zinc-500">{WEEKDAYS.map(x=><span key={x}>{x}</span>)}</div>
-        <div className="grid grid-cols-7 gap-1 sm:gap-2">{Array.from({length:offset},(_,i)=><span key={`e${i}`}/>)}{Array.from({length:days},(_,i)=>{const d=i+1,k=keyOf(month.getFullYear(),month.getMonth(),d), es=byDate.get(k)??[], active=dates.includes(k), impacts=[...new Set(es.map(tone))]; return <button key={k} data-date={k} onPointerDown={()=>startDrag(k)} onPointerEnter={()=>{if(dragging)setRange(([start])=>[start,k]);}} onClick={()=>select(k)} aria-label={`${k}${es.length?`, ${es.length} events`:''}`} className={`relative flex aspect-square min-h-10 touch-none flex-col items-center justify-center rounded-xl text-sm transition-all ${active?'bg-white text-black scale-[1.03]':'text-zinc-300 hover:bg-white/[.07]'} ${impacts.length?shadows[impacts[0]]:''}`}><span>{d}</span>{es.length>0&&<span className="mt-1 flex gap-0.5">{impacts.slice(0,3).map((impact,index)=><i key={`${impact}${index}`} className={`h-1.5 w-1.5 rounded-full ${colors[impact]??'bg-zinc-400'}`}/>)}</span>{k===range[0]&&range[0]!==range[1]&&<ArrowRight className="absolute -right-2 top-1/2 h-3 w-3 animate-pulse text-white"/>}</button>})}</div>
+        <div className="grid grid-cols-7 gap-1 sm:gap-2">
+          {Array.from({ length: offset }, (_, i) => <span key={`e${i}`} />)}
+          {Array.from({ length: days }, (_, i) => {
+            const day = i + 1;
+            const key = keyOf(month.getFullYear(), month.getMonth(), day);
+            const dayEvents = byDate.get(key) ?? [];
+            const active = dates.includes(key);
+            const impacts = [...new Set(dayEvents.map(tone))];
+            return <button key={key} data-date={key} onPointerDown={() => startDrag(key)} onPointerEnter={() => { if (dragging) setRange(([start]) => [start, key]); }} onClick={() => select(key)} aria-label={`${key}${dayEvents.length ? `, ${dayEvents.length} events` : ''}`} className={`relative flex aspect-square min-h-10 touch-none flex-col items-center justify-center rounded-xl text-sm transition-all ${active ? 'bg-white text-black scale-[1.03]' : 'text-zinc-300 hover:bg-white/[.07]'} ${impacts.length ? shadows[impacts[0]] : ''}`}>
+              <span>{day}</span>
+              {dayEvents.length > 0 && <span className="mt-1 flex gap-0.5">{impacts.slice(0, 3).map((impact, index) => <i key={`${impact}${index}`} className={`h-1.5 w-1.5 rounded-full ${colors[impact] ?? 'bg-zinc-400'}`} />)}</span>}
+              {key === range[0] && range[0] !== range[1] && <ArrowRight className="absolute -right-2 top-1/2 h-3 w-3 animate-pulse text-white" />}
+            </button>;
+          })}
+        </div>
         <div className="mt-5 flex flex-wrap gap-2 border-t border-white/10 pt-4">{(['High','Medium','Low'] as const).map((impact)=><button key={impact} onClick={()=>setEnabled((v)=>({...v,[impact]:!v[impact]}))} aria-pressed={enabled[impact]} className={`flex items-center gap-2 rounded-full border px-3 py-1.5 text-[11px] transition ${enabled[impact]?'border-white/15 bg-white/[.06] text-white':'border-transparent text-zinc-600 line-through'}`}><i className={`h-2 w-2 rounded-full ${colors[impact]}`}/>{impact}</button>)}</div>
         <p className="mt-3 text-[10px] text-zinc-600">Hold a date and drag to select a range · {loading?'Loading Forex Factory…':'USD · Forex Factory'}</p>
       </section>
