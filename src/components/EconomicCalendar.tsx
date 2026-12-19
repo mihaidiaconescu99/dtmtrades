@@ -1,73 +1,57 @@
 "use client";
 
-import { useMemo, useState } from 'react';
-import { ChevronLeft, ChevronRight, CalendarDays, Clock3 } from 'lucide-react';
-import { generateMarketEvents } from '@/lib/market-events';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { ChevronLeft, ChevronRight, RefreshCw, ArrowRight } from 'lucide-react';
+import type { CalendarEvent } from '@/lib/calendar';
 
+type Event = CalendarEvent & { marketTag?: 'Opex' | 'Rollover' };
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-const pad = (value: number) => String(value).padStart(2, '0');
-const dateKey = (year: number, month: number, day: number) => `${year}-${pad(month + 1)}-${pad(day)}`;
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const pad = (n: number) => String(n).padStart(2, '0');
+const keyOf = (y: number, m: number, d: number) => `${y}-${pad(m + 1)}-${pad(d)}`;
+const tone = (event: Event) => event.category === 'Market Structure' ? 'purple' : /bank holiday/i.test(event.title) ? 'gray' : event.impact.toLowerCase();
+const colors: Record<string, string> = { High: 'bg-red-500', Medium: 'bg-orange-400', Low: 'bg-yellow-300', Holiday: 'bg-zinc-400', purple: 'bg-violet-400', gray: 'bg-zinc-400' };
+const shadows: Record<string, string> = { High: 'shadow-[inset_0_0_36px_rgba(239,68,68,.10)]', Medium: 'shadow-[inset_0_0_36px_rgba(251,146,60,.10)]', Low: 'shadow-[inset_0_0_36px_rgba(250,204,21,.09)]', Holiday: 'shadow-[inset_0_0_36px_rgba(161,161,170,.10)]', purple: 'shadow-[inset_0_0_36px_rgba(167,139,250,.12)]', gray: 'shadow-[inset_0_0_36px_rgba(161,161,170,.10)]' };
 
 export default function EconomicCalendar() {
   const [month, setMonth] = useState(() => new Date(new Date().getFullYear(), new Date().getMonth(), 1));
-  const [selectedDate, setSelectedDate] = useState(() => dateKey(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()));
-  const events = useMemo(() => generateMarketEvents(month.getFullYear()), [month]);
-  const eventsByDate = useMemo(() => new Map(events.map((event) => [event.date.slice(0, 10), event])), [events]);
-  const selectedEvent = eventsByDate.get(selectedDate);
+  const [range, setRange] = useState<[string, string]>(() => { const d = new Date(); const k = keyOf(d.getFullYear(), d.getMonth(), d.getDate()); return [k, k]; });
+  const [events, setEvents] = useState<Event[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [enabled, setEnabled] = useState({ High: true, Medium: true, Low: true });
+  const [dragging, setDragging] = useState(false);
+  const pressTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const dragged = useRef(false);
+  const refreshed = useRef('');
+  const refresh = async () => {
+    setLoading(true);
+    try { const r = await fetch('/api/economic-calendar', { cache: 'no-store' }); if (!r.ok) throw new Error('Feed unavailable'); setEvents(await r.json()); refreshed.current = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); }
+    catch { setEvents([]); }
+    finally { setLoading(false); }
+  };
+  useEffect(() => { void refresh(); }, []);
+  useEffect(() => { const stop = () => { if (pressTimer.current) clearTimeout(pressTimer.current); setDragging(false); }; window.addEventListener('pointerup', stop); window.addEventListener('pointercancel', stop); return () => { window.removeEventListener('pointerup', stop); window.removeEventListener('pointercancel', stop); }; }, []);
+
+  const filtered = useMemo(() => events.filter((e) => e.category === 'Market Structure' || enabled[e.impact as keyof typeof enabled]), [events, enabled]);
+  const byDate = useMemo(() => { const map = new Map<string, Event[]>(); for (const e of filtered) { const k = e.date.slice(0, 10); map.set(k, [...(map.get(k) ?? []), e]); } return map; }, [filtered]);
+  const dates = useMemo(() => { const a = new Date(`${range[0]}T12:00:00`), b = new Date(`${range[1]}T12:00:00`); const lo = a < b ? a : b, hi = a < b ? b : a; const out: string[] = []; for (const d = new Date(lo); d <= hi; d.setDate(d.getDate() + 1)) out.push(keyOf(d.getFullYear(), d.getMonth(), d.getDate())); return out; }, [range]);
+  const selectedEvents = dates.flatMap((d) => byDate.get(d) ?? []);
   const offset = (new Date(month.getFullYear(), month.getMonth(), 1).getDay() + 6) % 7;
   const days = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
-  const shiftMonth = (amount: number) => setMonth((current) => new Date(current.getFullYear(), current.getMonth() + amount, 1));
-  const dateLabel = new Date(`${selectedDate}T12:00:00`).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+  const select = (key: string) => { if (dragged.current) { dragged.current = false; return; } if (dragging) setRange(([start]) => [start, key]); else setRange([key, key]); };
+  const startDrag = (key: string) => { dragged.current = false; setRange([key, key]); pressTimer.current = setTimeout(() => { dragged.current = true; setDragging(true); }, 360); };
 
-  return (
-    <section className="mx-auto w-full max-w-6xl px-4 pb-20 pt-28 text-white sm:px-8 sm:pt-36">
-      <header className="mb-10 flex flex-col gap-6 border-b border-white/10 pb-8 sm:mb-12 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.24em] text-amber-300">DTM / MARKET DESK</p>
-          <h1 className="text-4xl font-medium tracking-[-0.06em] sm:text-6xl">Market calendar</h1>
-          <p className="mt-3 max-w-xl text-sm leading-6 text-zinc-400">A focused view of futures rollover and monthly options expiration dates.</p>
-        </div>
-        <div className="flex items-center gap-2 text-xs text-zinc-400"><span className="h-2 w-2 rounded-full bg-amber-300" /> Key market date</div>
-      </header>
-
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(280px,0.65fr)] lg:gap-10">
-        <section className="rounded-3xl border border-white/10 bg-[#0b0b0d] p-4 shadow-2xl sm:p-7" aria-label="Calendar">
-          <div className="mb-6 flex items-center justify-between">
-            <div><p className="text-xs text-zinc-500">US index futures</p><h2 className="mt-1 text-2xl font-medium tracking-tight">{MONTHS[month.getMonth()]} <span className="text-zinc-500">{month.getFullYear()}</span></h2></div>
-            <div className="flex gap-2">
-              <button onClick={() => shiftMonth(-1)} aria-label="Previous month" className="grid h-10 w-10 place-items-center rounded-full border border-white/10 text-zinc-300 hover:bg-white/10"><ChevronLeft size={18} /></button>
-              <button onClick={() => shiftMonth(1)} aria-label="Next month" className="grid h-10 w-10 place-items-center rounded-full border border-white/10 text-zinc-300 hover:bg-white/10"><ChevronRight size={18} /></button>
-            </div>
-          </div>
-          <div className="grid grid-cols-7 border-b border-white/10 pb-3 text-center text-[10px] font-semibold uppercase tracking-wider text-zinc-600">{WEEKDAYS.map((day) => <span key={day}>{day}</span>)}</div>
-          <div className="mt-2 grid grid-cols-7 gap-1 sm:gap-2">
-            {Array.from({ length: offset }, (_, i) => <span key={`blank-${i}`} />)}
-            {Array.from({ length: days }, (_, i) => {
-              const day = i + 1;
-              const key = dateKey(month.getFullYear(), month.getMonth(), day);
-              const event = eventsByDate.get(key);
-              const active = selectedDate === key;
-              return <button key={key} onClick={() => setSelectedDate(key)} aria-label={`${key}${event ? `, ${event.title}` : ''}`} className={`relative flex aspect-square min-h-10 flex-col items-center justify-center rounded-xl text-sm transition sm:rounded-2xl ${active ? 'bg-white text-black' : 'text-zinc-300 hover:bg-white/[0.07]'} ${event && !active ? 'border border-amber-300/30 bg-amber-300/[0.06]' : ''}`}>
-                <span>{day}</span>{event && <span className={`mt-1 h-1.5 w-1.5 rounded-full ${active ? 'bg-amber-500' : 'bg-amber-300'}`} />}
-              </button>;
-            })}
-          </div>
-          <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2 border-t border-white/10 pt-5 text-[11px] text-zinc-500"><span className="flex items-center gap-2"><i className="h-1.5 w-1.5 rounded-full bg-amber-300" />OPEX</span><span className="flex items-center gap-2"><i className="h-1.5 w-1.5 rounded-full bg-amber-300" />Contract rollover</span></div>
-        </section>
-
-        <aside className="rounded-3xl border border-white/10 bg-gradient-to-b from-[#141416] to-[#09090a] p-5 sm:p-7">
-          <div className="flex items-center gap-2 text-xs text-zinc-500"><CalendarDays size={15} /> SELECTED DATE</div>
-          <h2 className="mt-4 text-xl font-medium">{dateLabel}</h2>
-          {selectedEvent ? <article className="mt-7 rounded-2xl border border-amber-200/20 bg-amber-200/[0.06] p-5">
-            <span className="inline-flex rounded-full border border-amber-200/20 bg-amber-200/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest text-amber-200">{selectedEvent.marketTag}</span>
-            <h3 className="mt-4 text-lg font-medium">{selectedEvent.title}</h3>
-            <p className="mt-2 text-sm leading-6 text-zinc-400">{selectedEvent.description}</p>
-            <p className="mt-5 flex items-center gap-2 border-t border-white/10 pt-4 text-xs text-zinc-500"><Clock3 size={14} />US market session · date only</p>
-          </article> : <div className="mt-7 rounded-2xl border border-dashed border-white/10 p-5"><p className="text-sm text-zinc-300">No key date scheduled.</p><p className="mt-2 text-xs leading-5 text-zinc-500">OPEX and quarterly futures rollover dates are highlighted in amber.</p></div>}
-          <p className="mt-6 text-[11px] leading-5 text-zinc-600">Dates are planning references. Check the exchange calendar for contract-specific settlement details.</p>
-        </aside>
-      </div>
-    </section>
-  );
+  return <section className="mx-auto w-full max-w-6xl px-4 pb-20 pt-24 text-white sm:px-8 sm:pt-32">
+    <div className="mb-8 flex flex-wrap items-center justify-between gap-4"><h1 className="text-3xl font-medium tracking-[-.05em] sm:text-5xl">Economic calendar</h1><button onClick={() => void refresh()} disabled={loading} className="inline-flex items-center gap-2 rounded-full border border-white/10 px-4 py-2 text-xs text-zinc-300 hover:bg-white/10"><RefreshCw size={14} className={loading ? 'animate-spin' : ''}/>Refresh{refreshed.current && <span className="text-zinc-500">· {refreshed.current}</span>}</button></div>
+    <div className="grid gap-5 lg:grid-cols-[minmax(0,1.05fr)_minmax(360px,.95fr)]">
+      <section className="rounded-[28px] border border-white/10 bg-[#0b0c0f] p-4 shadow-2xl sm:p-6" aria-label="Economic calendar">
+        <div className="mb-5 flex items-center justify-between"><h2 className="text-xl font-medium">{MONTHS[month.getMonth()]} <span className="text-zinc-500">{month.getFullYear()}</span></h2><div className="flex gap-2"><button onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth()-1,1))} aria-label="Previous month" className="grid h-9 w-9 place-items-center rounded-full border border-white/10"><ChevronLeft size={17}/></button><button onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth()+1,1))} aria-label="Next month" className="grid h-9 w-9 place-items-center rounded-full border border-white/10"><ChevronRight size={17}/></button></div></div>
+        <div className="grid grid-cols-7 pb-2 text-center text-[10px] uppercase tracking-wider text-zinc-500">{WEEKDAYS.map(x=><span key={x}>{x}</span>)}</div>
+        <div className="grid grid-cols-7 gap-1 sm:gap-2">{Array.from({length:offset},(_,i)=><span key={`e${i}`}/>)}{Array.from({length:days},(_,i)=>{const d=i+1,k=keyOf(month.getFullYear(),month.getMonth(),d), es=byDate.get(k)??[], active=dates.includes(k), impacts=[...new Set(es.map(tone))]; return <button key={k} data-date={k} onPointerDown={()=>startDrag(k)} onPointerEnter={()=>{if(dragging)setRange(([start])=>[start,k]);}} onClick={()=>select(k)} aria-label={`${k}${es.length?`, ${es.length} events`:''}`} className={`relative flex aspect-square min-h-10 touch-none flex-col items-center justify-center rounded-xl text-sm transition-all ${active?'bg-white text-black scale-[1.03]':'text-zinc-300 hover:bg-white/[.07]'} ${impacts.length?shadows[impacts[0]]:''}`}><span>{d}</span>{es.length>0&&<span className="mt-1 flex gap-0.5">{impacts.slice(0,3).map((impact,index)=><i key={`${impact}${index}`} className={`h-1.5 w-1.5 rounded-full ${colors[impact]??'bg-zinc-400'}`}/>)}</span>{k===range[0]&&range[0]!==range[1]&&<ArrowRight className="absolute -right-2 top-1/2 h-3 w-3 animate-pulse text-white"/>}</button>})}</div>
+        <div className="mt-5 flex flex-wrap gap-2 border-t border-white/10 pt-4">{(['High','Medium','Low'] as const).map((impact)=><button key={impact} onClick={()=>setEnabled((v)=>({...v,[impact]:!v[impact]}))} aria-pressed={enabled[impact]} className={`flex items-center gap-2 rounded-full border px-3 py-1.5 text-[11px] transition ${enabled[impact]?'border-white/15 bg-white/[.06] text-white':'border-transparent text-zinc-600 line-through'}`}><i className={`h-2 w-2 rounded-full ${colors[impact]}`}/>{impact}</button>)}</div>
+        <p className="mt-3 text-[10px] text-zinc-600">Hold a date and drag to select a range · {loading?'Loading Forex Factory…':'USD · Forex Factory'}</p>
+      </section>
+      <section className="min-h-[420px] rounded-[28px] border border-white/10 bg-[#0b0c0f] p-4 sm:p-6" aria-label="Events on selected dates"><div className="mb-4 flex items-baseline justify-between"><h2 className="text-xl font-medium">{dates.length===1?new Date(`${dates[0]}T12:00:00`).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'}):`${dates[0]} — ${dates.at(-1)}`}</h2><span className="text-xs text-zinc-500">{selectedEvents.length} events</span></div><div className="max-h-[70vh] space-y-3 overflow-y-auto pr-1">{selectedEvents.length?selectedEvents.map((e)=><article key={e.id} className={`rounded-2xl border border-white/[.06] bg-white/[.02] p-4 ${shadows[tone(e)]}`}><div className="flex items-start gap-3"><i className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${colors[tone(e)]??colors[e.impact]??'bg-zinc-400'}`}/><div className="min-w-0 flex-1"><div className="flex flex-wrap items-center justify-between gap-2"><h3 className="font-medium">{e.title}</h3><time className="text-xs text-zinc-500">{new Date(e.date).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}</time></div><div className="mt-3 grid grid-cols-3 gap-2 text-xs"><span className="text-zinc-500">Actual <b className="ml-1 text-white">{e.actual||'—'}</b></span><span className="text-zinc-500">Forecast <b className="ml-1 text-white">{e.forecast||'—'}</b></span><span className="text-zinc-500">Previous <b className="ml-1 text-white">{e.previous||'—'}</b></span></div></div></div></article>):<div className="grid min-h-72 place-items-center rounded-2xl border border-dashed border-white/10 text-sm text-zinc-500">{loading?'Loading events…':'No matching USD events on these dates.'}</div>}</div></section>
+    </div>
+  </section>;
 }

@@ -24,7 +24,7 @@ export default function PropFirmOffers() {
 
     const idleTimer = setInterval(() => {
       getCards().forEach((card) => {
-        const randomTilt = () => (Math.random() * 2 - 1) * 1.8;
+        const randomTilt = () => (Math.random() * 2 - 1) * 3.2;
         card.style.setProperty("--idle-tilt-x", `${randomTilt().toFixed(2)}deg`);
         card.style.setProperty("--idle-tilt-y", `${randomTilt().toFixed(2)}deg`);
       });
@@ -41,7 +41,7 @@ export default function PropFirmOffers() {
 
       if (delta === 0) return;
       const direction = delta > 0 ? -1 : 1;
-      const tilt = direction * (1.2 + Math.min(Math.abs(speed), 8) * 0.5);
+      const tilt = direction * (3 + Math.min(Math.abs(speed), 8) * 0.9);
       const cards = getCards();
       cards.forEach((card, index) => {
         card.classList.add("is-scroll-tilting");
@@ -94,8 +94,8 @@ export default function PropFirmOffers() {
                   const bounds = event.currentTarget.getBoundingClientRect();
                   const x = (event.clientX - bounds.left) / bounds.width - 0.5;
                   const y = (event.clientY - bounds.top) / bounds.height - 0.5;
-                  const tiltX = -y * 9;
-                  const tiltY = x * 9;
+                  const tiltX = -y * 18;
+                  const tiltY = x * 18;
                   event.currentTarget.style.setProperty("--tilt-x", `${tiltX.toFixed(2)}deg`);
                   event.currentTarget.style.setProperty("--tilt-y", `${tiltY.toFixed(2)}deg`);
                   event.currentTarget.classList.add("is-tilting");

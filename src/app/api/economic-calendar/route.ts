@@ -1,30 +1,40 @@
 import { NextResponse } from 'next/server';
-import fs from 'fs';
-import path from 'path';
 import { generateMarketEvents } from '@/lib/market-events';
+
+export const dynamic = 'force-dynamic';
+
+type ForexFactoryEvent = {
+  title?: string; country?: string; date?: string; impact?: string;
+  forecast?: string | number; previous?: string | number; actual?: string | number;
+};
 
 export async function GET() {
   try {
-    const dataPath = path.join(process.cwd(), 'src', 'data', 'calendar-feed.json');
-
-    if (!fs.existsSync(dataPath)) {
-      return NextResponse.json({ error: `File not found at ${dataPath}` }, { status: 404 });
-    }
-
-    const fileData = fs.readFileSync(dataPath, 'utf8');
-    const macroEvents = (JSON.parse(fileData) as Array<Record<string, unknown>>).map((event) => ({ ...event, date: String(event.date), category: 'Macro News' as const }));
-    const years = [...new Set(macroEvents.map((event) => new Date(String(event.date)).getUTCFullYear()))];
-    const calendarData = [...macroEvents, ...years.flatMap((year) => generateMarketEvents(year))].sort((a, b) => Date.parse(String(a.date)) - Date.parse(String(b.date)));
-
-    return NextResponse.json(calendarData, {
-      status: 200,
-      headers: {
-        'Content-Type': 'application/json',
-        'Cache-Control': 'no-store, max-age=0',
-      },
+    const response = await fetch('https://nfs.faireconomy.media/ff_calendar_thisweek.json', {
+      cache: 'no-store',
+      headers: { 'User-Agent': 'DTMTradesEconomicCalendar/1.0' },
+      signal: AbortSignal.timeout(12000),
+    });
+    if (!response.ok) throw new Error(`Forex Factory feed returned ${response.status}`);
+    const source = await response.json() as ForexFactoryEvent[];
+    const events = source.filter((item) => item.country === 'USD' && item.title && item.date).map((item, index) => ({
+      id: `ff-${item.date}-${index}`,
+      title: item.title!,
+      country: 'US', currency: 'USD', date: item.date!,
+      impact: item.impact === 'High' ? 'High' : item.impact === 'Medium' ? 'Medium' : 'Low',
+      forecast: item.forecast ?? '', previous: item.previous ?? '', actual: item.actual ?? '',
+      category: 'Macro News' as const,
+    }));
+    const now = new Date();
+    const structural = generateMarketEvents(now.getFullYear()).filter((event) => {
+      const date = new Date(event.date);
+      return date.getMonth() === now.getMonth();
+    });
+    return NextResponse.json([...events, ...structural].sort((a, b) => Date.parse(a.date) - Date.parse(b.date)), {
+      headers: { 'Cache-Control': 'no-store, max-age=0' },
     });
   } catch (error) {
-    console.error('API Error:', error);
-    return NextResponse.json({ error: `Internal Server Error: ${error instanceof Error ? error.message : 'Unknown'}` }, { status: 500 });
+    console.error('Economic calendar feed error:', error);
+    return NextResponse.json({ error: 'Could not load the Forex Factory weekly feed.' }, { status: 502 });
   }
 }
