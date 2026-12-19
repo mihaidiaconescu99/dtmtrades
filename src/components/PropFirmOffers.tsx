@@ -24,7 +24,7 @@ export default function PropFirmOffers() {
 
     const idleTimer = setInterval(() => {
       getCards().forEach((card) => {
-        const tiltRange = window.matchMedia("(max-width: 767.98px)").matches ? 1.25 : 4.5;
+        const tiltRange = window.matchMedia("(max-width: 767.98px)").matches ? 3 : 4.5;
         const randomTilt = () => (Math.random() * 2 - 1) * tiltRange;
         card.style.setProperty("--idle-tilt-x", `${randomTilt().toFixed(2)}deg`);
         card.style.setProperty("--idle-tilt-y", `${randomTilt().toFixed(2)}deg`);
@@ -43,7 +43,7 @@ export default function PropFirmOffers() {
       if (delta === 0) return;
       const direction = delta > 0 ? -1 : 1;
       const mobile = window.matchMedia("(max-width: 767.98px)").matches;
-      const tilt = direction * (mobile ? 1.5 : 8 + Math.min(Math.abs(speed), 8) * 1.5);
+      const tilt = direction * (mobile ? 4 : 8 + Math.min(Math.abs(speed), 8) * 1.5);
       const cards = getCards();
       cards.forEach((card, index) => {
         card.classList.add("is-scroll-tilting");
@@ -96,8 +96,8 @@ export default function PropFirmOffers() {
                   const bounds = event.currentTarget.getBoundingClientRect();
                   const x = (event.clientX - bounds.left) / bounds.width - 0.5;
                   const y = (event.clientY - bounds.top) / bounds.height - 0.5;
-                  const tiltX = -y * 32;
-                  const tiltY = x * 32;
+                  const tiltX = -y * 42;
+                  const tiltY = x * 42;
                   event.currentTarget.style.setProperty("--tilt-x", `${tiltX.toFixed(2)}deg`);
                   event.currentTarget.style.setProperty("--tilt-y", `${tiltY.toFixed(2)}deg`);
                   event.currentTarget.classList.add("is-tilting");
