@@ -68,7 +68,7 @@ export default function StrategyHero() {
             <div className="relative rounded-3xl border border-white/10 bg-zinc-950/75 p-6 backdrop-blur-xl shadow-2xl">
               <div className="absolute inset-x-0 -top-px h-px bg-white/20" />
               <div className="mb-1 flex items-center gap-4">
-                <div className="grid h-12 w-12 place-items-center rounded-full border border-zinc-700 bg-zinc-800 text-xs">DT</div>
+                <img src="/dtm-avatar.png" alt="DTM Trades" className="h-12 w-12 rounded-full border border-zinc-700 object-cover" />
                 <div className="rounded-full border border-white/10 bg-black/40 px-4 py-1.5 backdrop-blur-md">
                   <h2 className="text-xl font-bold text-white">DTM Trades</h2>
                 </div>

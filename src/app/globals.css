@@ -199,8 +199,8 @@ option {
 .prop-firm-card {
   --tilt-x: 0deg;
   --tilt-y: 0deg;
-  --card-depth: 18px;
-  --card-half-depth: 9px;
+  --card-depth: 24px;
+  --card-half-depth: 12px;
   position: relative;
   width: 100%;
   aspect-ratio: 1;
@@ -256,7 +256,6 @@ option {
 .prop-firm-code-badge strong { font-size: 13px; letter-spacing: 0.06em; }
 .prop-firm-copy-button:hover,
 .prop-firm-copy-button.is-copied { border-color: rgba(255,255,255,0.42); background: rgba(45,48,57,0.96); }
-
 @media (max-width: 767.98px) {
   .home-page {
     display: flex;
@@ -385,7 +384,7 @@ option {
   .prop-firm-offers-heading { margin-bottom: 20px; }
   .prop-firm-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 10px; }
   .prop-firm-card-perspective { perspective: 800px; }
-  .prop-firm-card { --card-depth: 12px; --card-half-depth: 6px; }
+  .prop-firm-card { --card-depth: 16px; --card-half-depth: 8px; }
   .prop-firm-card-actions { right: 7px; bottom: 7px; left: 7px; gap: 6px; }
   .prop-firm-site-button { width: 36px; min-height: 36px; flex-basis: 36px; border-radius: 10px; }
   .prop-firm-copy-button { min-height: 36px; gap: 5px; padding-left: 8px; }
@@ -424,6 +423,7 @@ option {
     background: #5865f2;
     color: #ffffff;
   }
+  .mobile-server-orb img { width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
 
   .mobile-server-add {
     border-radius: 50%;
@@ -554,6 +554,7 @@ option {
     background: #3ba55c;
     content: '';
   }
+  .mobile-discord-avatar img { width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
 
   .mobile-discord-user-copy { display: grid; min-width: 0; flex: 1; gap: 1px; line-height: 1.15; }
   .mobile-user-presence { display: flex; align-items: center; gap: 4px; color: rgba(255,255,255,0.48); font-size: 9px; }

@@ -125,7 +125,7 @@ const DiscordShowcase = () => {
         <div className="mobile-discord-background-zone">
         <div className="mobile-discord-window">
           <div className="mobile-discord-rail" aria-hidden="true">
-            <div className="mobile-server-orb mobile-server-orb-active">D</div>
+            <div className="mobile-server-orb mobile-server-orb-active"><img src="/discord-server-avatar.jpeg" alt="DTM server" /></div>
             <div className="mobile-server-orb">NQ</div>
             <div className="mobile-server-orb">IF</div>
             <div className="mobile-server-add">+</div>
@@ -188,7 +188,7 @@ const DiscordShowcase = () => {
               </>
             )}
             <div className="mobile-discord-user">
-              <span className="mobile-discord-avatar" aria-hidden="true">D</span>
+              <span className="mobile-discord-avatar"><img src="/dtm-avatar.png" alt="DTM Trades" /></span>
               <span className="mobile-discord-user-copy">
                 <span className="truncate text-xs font-semibold text-white">Dtmtrades</span>
                 <span className="mobile-user-presence"><span className="mobile-online-dot" />Online</span>
@@ -262,7 +262,7 @@ const DiscordShowcase = () => {
             {/* User Panel - Pinned */}
             <div className="p-2 bg-[#1e1f22] flex items-center space-x-3 border-t border-white/5 shrink-0">
               <div className="relative">
-                <div className="w-8 h-8 bg-white/10 rounded-full" />
+                <img src="/dtm-avatar.png" alt="DTM Trades" className="h-8 w-8 rounded-full object-cover" />
                 <div className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-green-500 border-2 border-[#1e1f22] rounded-full" />
               </div>
               <div className="flex-1 min-w-0">
