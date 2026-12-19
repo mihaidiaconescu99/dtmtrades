@@ -1,25 +1,92 @@
 "use client";
 
-import { useEffect, useState } from 'react';
-import { Gift, X } from 'lucide-react';
+import { useEffect, useRef, useState } from "react";
+import { ArrowUpRight, Gift, X } from "lucide-react";
 
-const INSTAGRAM_URL = 'https://www.instagram.com/dtm_trades_nq?jplx=MTJsc2c2NDEwOTMwcw%3D%3D&utm_source=qr';
+const INSTAGRAM_URL = "https://www.instagram.com/dtm_trades_nq?jplx=MTJsc2c2NDEwOTMwcw%3D%3D&utm_source=qr";
 
 export default function GiveawayToast() {
   const [dismissed, setDismissed] = useState(false);
   const [visible, setVisible] = useState(false);
+  const audioContextRef = useRef<AudioContext | null>(null);
 
   useEffect(() => {
-    if (sessionStorage.getItem('dtm-giveaway-toast-dismissed') === '1') return;
-    const timer = window.setTimeout(() => setVisible(true), 1400);
-    return () => window.clearTimeout(timer);
+    if (!window.matchMedia("(max-width: 767.98px)").matches) return;
+    if (sessionStorage.getItem("dtm-giveaway-toast-dismissed") === "1") return;
+
+    const unlockAudio = () => {
+      try {
+        const AudioContextConstructor = window.AudioContext;
+        if (!AudioContextConstructor) return;
+        const context = audioContextRef.current ?? new AudioContextConstructor();
+        audioContextRef.current = context;
+        if (context.state === "suspended") void context.resume().catch(() => undefined);
+      } catch {
+        // The visual notification still appears if Web Audio is unavailable.
+      }
+    };
+
+    const playChime = () => {
+      const context = audioContextRef.current;
+      if (!context || context.state !== "running") return;
+
+      const now = context.currentTime;
+      const gain = context.createGain();
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.045, now + 0.018);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.24);
+      gain.connect(context.destination);
+
+      const tone = context.createOscillator();
+      tone.type = "sine";
+      tone.frequency.setValueAtTime(784, now);
+      tone.frequency.setValueAtTime(1046.5, now + 0.09);
+      tone.connect(gain);
+      tone.start(now);
+      tone.stop(now + 0.25);
+    };
+
+    window.addEventListener("pointerdown", unlockAudio, { once: true, passive: true });
+    window.addEventListener("touchstart", unlockAudio, { once: true, passive: true });
+    window.addEventListener("keydown", unlockAudio, { once: true });
+
+    const timer = window.setTimeout(() => {
+      setVisible(true);
+      playChime();
+    }, 3000);
+
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("pointerdown", unlockAudio);
+      window.removeEventListener("touchstart", unlockAudio);
+      window.removeEventListener("keydown", unlockAudio);
+      void audioContextRef.current?.close();
+    };
   }, []);
+
+  const dismiss = () => {
+    sessionStorage.setItem("dtm-giveaway-toast-dismissed", "1");
+    setDismissed(true);
+  };
 
   if (dismissed || !visible) return null;
 
   return (
-    <aside className="giveaway-toast fixed inset-x-4 bottom-4 z-[80] animate-[toast-in_420ms_cubic-bezier(0.22,1,0.36,1)] sm:left-auto sm:right-6 sm:max-w-sm pb-[env(safe-area-inset-bottom)]" role="status">
-      <div className="relative overflow-hidden rounded-2xl border border-white/15 bg-[#070707]/95 p-5 shadow-[0_20px_80px_rgba(0,0,0,0.65)] backdrop-blur-xl"><div className="absolute -right-10 -top-10 h-28 w-28 rounded-full bg-indigo-400/10 blur-2xl" /><button aria-label="Dismiss giveaway notification" onClick={() => { sessionStorage.setItem('dtm-giveaway-toast-dismissed', '1'); setDismissed(true); }} className="absolute right-3 top-3 grid h-8 w-8 place-items-center rounded-lg text-zinc-500 transition hover:bg-white/10 hover:text-white"><X size={16} /></button><div className="relative"><div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.22em] text-indigo-200/80"><Gift size={14} /> Community update</div><h2 className="mt-3 pr-7 text-base font-semibold text-white">Giveaways are coming</h2><p className="mt-2 text-xs leading-5 text-zinc-400">Upcoming account and evaluation giveaways from platforms like Lucid and Tradeify will be announced on Instagram.</p><a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex rounded-xl bg-white px-3 py-2 text-xs font-bold text-black transition hover:bg-indigo-100">Follow on Instagram</a></div></div>
+    <aside className="giveaway-toast" role="status" aria-live="polite">
+      <div className="giveaway-toast-glass">
+        <div className="giveaway-toast-icon" aria-hidden="true"><Gift size={18} strokeWidth={1.7} /></div>
+        <div className="giveaway-toast-copy">
+          <span className="giveaway-toast-eyebrow">DTM TRADES</span>
+          <h2>Giveaways are coming</h2>
+          <p>Want to enter? Follow <strong>@dtm_trades_nq</strong> on Instagram. We’ll share the details there.</p>
+          <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="giveaway-toast-link">
+            Follow on Instagram <ArrowUpRight size={14} aria-hidden="true" />
+          </a>
+        </div>
+        <button type="button" aria-label="Dismiss giveaway notification" onClick={dismiss} className="giveaway-toast-dismiss">
+          <X size={15} />
+        </button>
+      </div>
     </aside>
   );
 }
