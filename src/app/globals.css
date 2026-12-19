@@ -462,7 +462,8 @@ option {
     background: #000000;
   }
 
-  .mobile-order-strategy { height: 700vh; overflow-x: clip; overflow-y: visible; }
+  .mobile-order-strategy { display: none; }
+  .mobile-landing-hero { display: none; }
 
   .mobile-strategy-stage {
     position: sticky;

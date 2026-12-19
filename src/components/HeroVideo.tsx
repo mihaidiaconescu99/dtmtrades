@@ -244,7 +244,7 @@ export default function HeroVideo({ onUpdate, scrollContainerRef }: HeroVideoPro
         className="h-full w-full bg-black object-cover md:object-contain"
         muted
         playsInline
-        preload="auto"
+        preload="none"
         onLoadedMetadata={handleMetadata}
         onCanPlay={handleMetadata}
         onLoadedData={(event) => {
@@ -270,8 +270,7 @@ export default function HeroVideo({ onUpdate, scrollContainerRef }: HeroVideoPro
         controls={fallbackPlaying}
         style={{ transform: 'translateZ(0)' }}
       >
-      <source src="/videos/strategy-replay-scrub-ios-all-i.mp4" type="video/mp4" />
-        <source src="/videos/strategy-replay.mp4" type="video/mp4" />
+        <source src="/videos/strategy-replay.mp4" type="video/mp4" media="(min-width: 768px)" />
       </video>
 
       {showMobilePoster && (
