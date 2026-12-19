@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { discordChannels, discordMessages, discordInviteConfig, announcementContent, strategyResources, discordMembers } from '@/data/discordShowcase';
-import { Plus, Compass, MicOff, Headphones, Settings } from 'lucide-react';
+import { Plus, Compass, Mic, Headphones, Settings, ArrowLeft } from 'lucide-react';
 
 const DiscordShowcase = () => {
   const [activeChannel, setActiveChannel] = useState(discordChannels[1].channels[0]);
@@ -165,12 +165,13 @@ const DiscordShowcase = () => {
             ) : (
               <>
                 <div className="mobile-discord-mobile-header">
-                  <span className="truncate text-xs font-semibold"># {activeChannel.name}</span>
+                  <button type="button" className="mobile-channel-back" aria-label="Back to channel list" onClick={() => setIsMobileChannelListOpen(true)}><ArrowLeft aria-hidden="true" /></button>
+                  <span className="min-w-0 flex-1 truncate text-xs font-semibold"># {activeChannel.name}</span>
                   <span className="shrink-0 text-[10px] text-white/45">Community chat</span>
                 </div>
                 <div className="mobile-discord-gated-chat" aria-label="Locked chat preview">
                   <div className="mobile-discord-blurred-messages" aria-hidden="true">
-                    {[0, 1, 2, 3].map((item) => (
+                    {Array.from({ length: 14 }, (_, item) => (
                       <div className="mobile-discord-message-shape" key={item}>
                         <span className="mobile-discord-message-avatar" />
                         <span className="mobile-discord-message-lines"><i /><i /><i /></span>
@@ -191,8 +192,8 @@ const DiscordShowcase = () => {
                 <span className="mobile-user-presence"><span className="mobile-online-dot" />Online</span>
               </span>
               <span className="mobile-discord-user-controls">
-                <button aria-label={muted ? 'Unmute' : 'Mute'} aria-pressed={muted} onClick={() => setMuted(!muted)}><MicOff /></button>
-                <button aria-label={deafened ? 'Undeafen' : 'Deafen'} aria-pressed={deafened} onClick={() => setDeafened(!deafened)}><Headphones /></button>
+                <button type="button" className={`discord-control-button ${muted ? 'is-active' : ''}`} aria-label={muted ? 'Unmute' : 'Mute'} aria-pressed={muted} onClick={() => setMuted(!muted)}><Mic /></button>
+                <button type="button" className={`discord-control-button ${deafened ? 'is-active' : ''}`} aria-label={deafened ? 'Undeafen' : 'Deafen'} aria-pressed={deafened} onClick={() => setDeafened(!deafened)}><Headphones /></button>
                 <Settings />
               </span>
             </div>
@@ -267,8 +268,8 @@ const DiscordShowcase = () => {
                 <div className="text-[10px] text-white/50 truncate">dtmtrades</div>
               </div>
               <div className="flex space-x-1 text-white/60">
-                <button className="p-1 hover:text-white"><MicOff className="w-4 h-4" /></button>
-                <button className="p-1 hover:text-white"><Headphones className="w-4 h-4" /></button>
+                <button type="button" className={`discord-control-button p-1 hover:text-white ${muted ? 'is-active' : ''}`} aria-label={muted ? 'Unmute' : 'Mute'} aria-pressed={muted} onClick={() => setMuted(!muted)}><Mic className="w-4 h-4" /></button>
+                <button type="button" className={`discord-control-button p-1 hover:text-white ${deafened ? 'is-active' : ''}`} aria-label={deafened ? 'Undeafen' : 'Deafen'} aria-pressed={deafened} onClick={() => setDeafened(!deafened)}><Headphones className="w-4 h-4" /></button>
                 <button className="p-1 hover:text-white"><Settings className="w-4 h-4" /></button>
               </div>
             </div>

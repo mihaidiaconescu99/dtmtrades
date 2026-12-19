@@ -199,8 +199,8 @@ option {
 .prop-firm-card {
   --tilt-x: 0deg;
   --tilt-y: 0deg;
-  --card-depth: 12px;
-  --card-half-depth: 6px;
+  --card-depth: 18px;
+  --card-half-depth: 9px;
   position: relative;
   width: 100%;
   aspect-ratio: 1;
@@ -285,12 +285,12 @@ option {
   .mobile-discord-background-zone::before {
     position: absolute;
     z-index: 0;
-    top: 0;
+    top: min(68svh, 620px);
     right: 0;
     bottom: 0;
     left: 0;
-    background-image: linear-gradient(rgba(0,0,0,0.16), rgba(0,0,0,0.16)), url('/22.jpeg');
-    background-position: center, center 58%;
+    background-image: linear-gradient(rgba(0,0,0,0.16), rgba(0,0,0,0.16)), url('/discord-room.png');
+    background-position: center, center 66%;
     background-size: cover;
     content: '';
     -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000000 16%, #000000 82%, transparent 100%);
@@ -357,7 +357,7 @@ option {
     display: flex;
     width: calc(100% - 80px);
     max-width: 400px;
-    height: min(64svh, 580px);
+    height: min(68svh, 620px);
     min-height: 380px;
     margin-inline: auto;
     overflow: hidden;
@@ -371,7 +371,7 @@ option {
   .prop-firm-offers-heading { margin-bottom: 20px; }
   .prop-firm-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 10px; }
   .prop-firm-card-perspective { perspective: 800px; }
-  .prop-firm-card { --card-depth: 8px; --card-half-depth: 4px; }
+  .prop-firm-card { --card-depth: 12px; --card-half-depth: 6px; }
   .prop-firm-card-actions { right: 7px; bottom: 7px; left: 7px; gap: 6px; }
   .prop-firm-site-button { width: 36px; min-height: 36px; flex-basis: 36px; border-radius: 10px; }
   .prop-firm-copy-button { min-height: 36px; gap: 5px; padding-left: 8px; }
@@ -584,6 +584,9 @@ option {
     color: white;
   }
 
+  .mobile-channel-back { display: grid; width: 28px; height: 32px; flex: 0 0 28px; place-items: center; margin-left: -5px; border-radius: 7px; color: #fff; }
+  .mobile-channel-back svg { width: 17px; height: 17px; stroke-width: 2; }
+
   .mobile-discord-gated-chat {
     position: relative;
     min-height: 0;
@@ -591,6 +594,7 @@ option {
     overflow-y: auto;
     overscroll-behavior: contain;
     -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
     background: #313338;
   }
 
@@ -621,13 +625,14 @@ option {
     gap: 12px;
     padding: 18px;
     background: rgba(12,13,16,0.48);
+    pointer-events: none;
     text-align: center;
     backdrop-filter: blur(3px);
     -webkit-backdrop-filter: blur(3px);
   }
 
   .mobile-discord-gate p { max-width: 230px; color: white; font-size: 15px; font-weight: 700; line-height: 1.35; }
-  .mobile-discord-gate a { display: inline-flex; min-height: 38px; align-items: center; border-radius: 999px; background: #5865f2; padding: 0 18px; color: white; font-size: 12px; font-weight: 700; }
+  .mobile-discord-gate a { display: inline-flex; min-height: 38px; align-items: center; border-radius: 999px; background: #5865f2; padding: 0 18px; color: white; font-size: 12px; font-weight: 700; pointer-events: auto; }
 
   .mobile-false-ending {
     min-height: 26svh;
@@ -718,6 +723,13 @@ option {
     0%, 100% { transform: translateY(0); opacity: 0.5; }
     50% { transform: translateY(6px); opacity: 0.9; }
   }
+}
+
+.discord-control-button { position: relative; display: inline-grid; place-items: center; }
+.discord-control-button.is-active::after { position: absolute; top: 50%; left: 8%; width: 86%; height: 2.5px; border-radius: 2px; background: #9f1239; box-shadow: 0 0 1px rgba(0,0,0,.8); content: ''; transform: rotate(-48deg); pointer-events: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .prop-firm-card.is-scroll-tilting { transition: transform 110ms ease-out; }
 }
 
 @media (max-width: 767.98px) and (prefers-reduced-motion: reduce) {
