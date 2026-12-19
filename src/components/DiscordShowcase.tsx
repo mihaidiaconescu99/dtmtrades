@@ -169,14 +169,16 @@ const DiscordShowcase = () => {
                   <span className="min-w-0 flex-1 truncate text-xs font-semibold"># {activeChannel.name}</span>
                   <span className="shrink-0 text-[10px] text-white/45">Community chat</span>
                 </div>
-                <div className="mobile-discord-gated-chat" aria-label="Locked chat preview">
-                  <div className="mobile-discord-blurred-messages" aria-hidden="true">
-                    {Array.from({ length: 14 }, (_, item) => (
-                      <div className="mobile-discord-message-shape" key={item}>
-                        <span className="mobile-discord-message-avatar" />
-                        <span className="mobile-discord-message-lines"><i /><i /><i /></span>
-                      </div>
-                    ))}
+                <div className="mobile-discord-chat-frame">
+                  <div className="mobile-discord-gated-chat" aria-label="Locked chat preview">
+                    <div className="mobile-discord-blurred-messages" aria-hidden="true">
+                      {Array.from({ length: 14 }, (_, item) => (
+                        <div className="mobile-discord-message-shape" key={item}>
+                          <span className="mobile-discord-message-avatar" />
+                          <span className="mobile-discord-message-lines"><i /><i /><i /></span>
+                        </div>
+                      ))}
+                    </div>
                   </div>
                   <div className="mobile-discord-gate">
                     <p>For full access join our real Discord server</p>

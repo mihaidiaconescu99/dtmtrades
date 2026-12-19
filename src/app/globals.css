@@ -204,9 +204,9 @@ option {
   position: relative;
   width: 100%;
   aspect-ratio: 1;
-  transform: rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
+  transform: rotateX(calc(var(--tilt-x) + var(--idle-tilt-x, 0deg))) rotateY(calc(var(--tilt-y) + var(--idle-tilt-y, 0deg)));
   transform-style: preserve-3d;
-  transition: transform 580ms cubic-bezier(0.18, 0.72, 0.2, 1) 150ms;
+  transition: transform 460ms cubic-bezier(0.18, 0.72, 0.2, 1);
   will-change: transform;
 }
 .prop-firm-card.is-tilting { transition-delay: 0ms; transition-duration: 110ms; transition-timing-function: ease-out; }
@@ -285,7 +285,7 @@ option {
   .mobile-discord-background-zone::before {
     position: absolute;
     z-index: 0;
-    top: 0;
+    top: 24px;
     right: 0;
     bottom: 0;
     left: 0;
@@ -301,7 +301,7 @@ option {
   .mobile-discord-background-zone::after {
     position: absolute;
     z-index: 0;
-    top: 0;
+    top: 24px;
     right: 0;
     left: 0;
     height: clamp(150px, 32svh, 260px);
@@ -601,10 +601,15 @@ option {
   .mobile-channel-back { display: grid; width: 28px; height: 32px; flex: 0 0 28px; place-items: center; margin-left: -5px; border-radius: 7px; color: #fff; }
   .mobile-channel-back svg { width: 17px; height: 17px; stroke-width: 2; }
 
-  .mobile-discord-gated-chat {
+  .mobile-discord-chat-frame {
     position: relative;
     min-height: 0;
     flex: 1;
+  }
+
+  .mobile-discord-gated-chat {
+    position: absolute;
+    inset: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
     -webkit-overflow-scrolling: touch;

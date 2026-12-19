@@ -20,22 +20,33 @@ export default function PropFirmOffers() {
     let previousY = window.scrollY;
     let previousTime = performance.now();
     let settleTimer: ReturnType<typeof setTimeout> | undefined;
+    const getCards = () => document.querySelectorAll<HTMLElement>(".prop-firm-card");
+
+    const idleTimer = setInterval(() => {
+      getCards().forEach((card) => {
+        const randomTilt = () => (Math.random() * 2 - 1) * 1.8;
+        card.style.setProperty("--idle-tilt-x", `${randomTilt().toFixed(2)}deg`);
+        card.style.setProperty("--idle-tilt-y", `${randomTilt().toFixed(2)}deg`);
+      });
+    }, 850);
 
     const handleScroll = () => {
       const now = performance.now();
       const y = window.scrollY;
       const elapsed = Math.max(now - previousTime, 16);
-      const speed = Math.max(-14, Math.min(14, ((y - previousY) / elapsed) * 0.22));
+      const delta = y - previousY;
+      const speed = Math.max(-14, Math.min(14, (delta / elapsed) * 0.22));
       previousY = y;
       previousTime = now;
 
-      if (Math.abs(speed) < 0.35) return;
-      const cards = document.querySelectorAll<HTMLElement>(".prop-firm-card");
+      if (delta === 0) return;
+      const direction = delta > 0 ? -1 : 1;
+      const tilt = direction * (1.2 + Math.min(Math.abs(speed), 8) * 0.5);
+      const cards = getCards();
       cards.forEach((card, index) => {
-        const stagger = index % 2 === 0 ? 1 : -1;
         card.classList.add("is-scroll-tilting");
-        card.style.setProperty("--tilt-x", `${(speed * -0.7).toFixed(2)}deg`);
-        card.style.setProperty("--tilt-y", `${(speed * stagger * 0.18).toFixed(2)}deg`);
+        card.style.setProperty("--tilt-x", `${tilt.toFixed(2)}deg`);
+        card.style.setProperty("--tilt-y", `${(speed * 0.1).toFixed(2)}deg`);
       });
       if (settleTimer) clearTimeout(settleTimer);
       settleTimer = setTimeout(() => {
@@ -50,6 +61,7 @@ export default function PropFirmOffers() {
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => {
       window.removeEventListener("scroll", handleScroll);
+      clearInterval(idleTimer);
       if (settleTimer) clearTimeout(settleTimer);
     };
   }, []);
