@@ -155,7 +155,10 @@ const DiscordShowcase = () => {
                         className={`mobile-channel-row w-full text-left ${activeChannel.id === channel.id ? 'mobile-channel-row-active' : ''}`}
                         key={channel.id}
                         aria-label={`Open ${channel.name} preview`}
-                        onClick={() => setActiveChannel(channel)}
+                        onClick={() => {
+                          setActiveChannel(channel);
+                          setIsMobileChannelListOpen(false);
+                        }}
                       >
                         <span className="mobile-channel-type" aria-hidden="true">{channel.type === 'voice' ? '◖' : '#'}</span>
                         <span className="min-w-0 flex-1 truncate">{channel.name}</span>
