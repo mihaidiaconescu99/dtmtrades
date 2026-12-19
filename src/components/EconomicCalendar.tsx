@@ -22,6 +22,7 @@ export default function EconomicCalendar() {
   const [dragging, setDragging] = useState(false);
   const pressTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const dragged = useRef(false);
+  const dragStart = useRef('');
   const refreshed = useRef('');
   const refresh = async () => {
     setLoading(true);
@@ -30,7 +31,19 @@ export default function EconomicCalendar() {
     finally { setLoading(false); }
   };
   useEffect(() => { void refresh(); }, []);
-  useEffect(() => { const stop = () => { if (pressTimer.current) clearTimeout(pressTimer.current); setDragging(false); }; window.addEventListener('pointerup', stop); window.addEventListener('pointercancel', stop); return () => { window.removeEventListener('pointerup', stop); window.removeEventListener('pointercancel', stop); }; }, []);
+  useEffect(() => {
+    const stop = () => { if (pressTimer.current) clearTimeout(pressTimer.current); setDragging(false); };
+    const move = (event: PointerEvent) => {
+      if (!dragging) return;
+      const target = document.elementFromPoint(event.clientX, event.clientY)?.closest<HTMLElement>('[data-date]');
+      const key = target?.dataset.date;
+      if (key) setRange([dragStart.current, key]);
+    };
+    window.addEventListener('pointermove', move, { passive: true });
+    window.addEventListener('pointerup', stop);
+    window.addEventListener('pointercancel', stop);
+    return () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', stop); window.removeEventListener('pointercancel', stop); };
+  }, [dragging]);
 
   const filtered = useMemo(() => events.filter((e) => e.category === 'Market Structure' || enabled[e.impact as keyof typeof enabled]), [events, enabled]);
   const byDate = useMemo(() => { const map = new Map<string, Event[]>(); for (const e of filtered) { const k = e.date.slice(0, 10); map.set(k, [...(map.get(k) ?? []), e]); } return map; }, [filtered]);
@@ -39,7 +52,7 @@ export default function EconomicCalendar() {
   const offset = (new Date(month.getFullYear(), month.getMonth(), 1).getDay() + 6) % 7;
   const days = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
   const select = (key: string) => { if (dragged.current) { dragged.current = false; return; } if (dragging) setRange(([start]) => [start, key]); else setRange([key, key]); };
-  const startDrag = (key: string) => { dragged.current = false; setRange([key, key]); pressTimer.current = setTimeout(() => { dragged.current = true; setDragging(true); }, 360); };
+  const startDrag = (key: string) => { dragged.current = false; dragStart.current = key; setRange([key, key]); pressTimer.current = setTimeout(() => { dragged.current = true; setDragging(true); }, 520); };
 
   return <section className="mx-auto w-full max-w-6xl px-4 pb-20 pt-24 text-white sm:px-8 sm:pt-32">
     <div className="mb-8 flex flex-wrap items-center justify-between gap-4"><h1 className="text-3xl font-medium tracking-[-.05em] sm:text-5xl">Economic calendar</h1><button onClick={() => void refresh()} disabled={loading} className="inline-flex items-center gap-2 rounded-full border border-white/10 px-4 py-2 text-xs text-zinc-300 hover:bg-white/10"><RefreshCw size={14} className={loading ? 'animate-spin' : ''}/>Refresh{refreshed.current && <span className="text-zinc-500">· {refreshed.current}</span>}</button></div>

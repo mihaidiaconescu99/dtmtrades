@@ -195,12 +195,12 @@ option {
 .prop-firm-offers-heading h2 { margin-top: 8px; color: #fff; font-size: clamp(24px, 4vw, 36px); font-weight: 600; letter-spacing: -0.04em; }
 .prop-firm-offers-heading span { display: block; margin-top: 8px; color: #a1a1aa; font-size: 13px; }
 .prop-firm-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
-.prop-firm-card-perspective { perspective: 1100px; }
+.prop-firm-card-perspective { perspective: 650px; }
 .prop-firm-card {
   --tilt-x: 0deg;
   --tilt-y: 0deg;
-  --card-depth: 30px;
-  --card-half-depth: 15px;
+  --card-depth: 40px;
+  --card-half-depth: 20px;
   position: relative;
   width: 100%;
   aspect-ratio: 1;
@@ -383,8 +383,8 @@ option {
   .prop-firm-offers { width: calc(100% - 32px); margin: 22px auto 58px; }
   .prop-firm-offers-heading { margin-bottom: 20px; }
   .prop-firm-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 10px; }
-  .prop-firm-card-perspective { perspective: 800px; }
-  .prop-firm-card { --card-depth: 22px; --card-half-depth: 11px; }
+  .prop-firm-card-perspective { perspective: 520px; }
+  .prop-firm-card { --card-depth: 30px; --card-half-depth: 15px; }
   .prop-firm-card-actions { right: 7px; bottom: 7px; left: 7px; gap: 6px; }
   .prop-firm-site-button { width: 36px; min-height: 36px; flex-basis: 36px; border-radius: 10px; }
   .prop-firm-copy-button { min-height: 36px; gap: 5px; padding-left: 8px; }
