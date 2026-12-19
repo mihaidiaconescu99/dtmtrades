@@ -120,6 +120,7 @@ const DiscordShowcase = () => {
             Join Discord <span aria-hidden="true">›</span>
           </a>
         </div>
+        <div className="mobile-discord-background-zone">
         <div className="mobile-discord-window">
           <div className="mobile-discord-rail" aria-hidden="true">
             <div className="mobile-server-orb mobile-server-orb-active">D</div>
@@ -201,6 +202,7 @@ const DiscordShowcase = () => {
           </div>
         </div>
         <div className="mobile-false-ending" aria-hidden="true" />
+        </div>
       </div>
 
       <div className="hidden md:contents">
