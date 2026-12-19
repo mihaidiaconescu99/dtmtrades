@@ -224,7 +224,7 @@ option {
   .mobile-discord-background-zone::before {
     position: absolute;
     z-index: 0;
-    top: min(29svh, 260px);
+    top: min(34svh, 300px);
     right: 0;
     bottom: 0;
     left: 0;
