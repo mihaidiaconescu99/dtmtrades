@@ -224,11 +224,11 @@ option {
   .mobile-discord-background-zone::before {
     position: absolute;
     z-index: 0;
-    top: 0;
+    top: min(29svh, 260px);
     right: 0;
     bottom: 0;
     left: 0;
-    background-image: linear-gradient(rgba(0,0,0,0.28), rgba(0,0,0,0.28)), url('/22.jpeg');
+    background-image: linear-gradient(rgba(0,0,0,0.16), rgba(0,0,0,0.16)), url('/22.jpeg');
     background-position: center, center 58%;
     background-size: cover;
     content: '';
