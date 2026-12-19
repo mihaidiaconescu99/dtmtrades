@@ -285,7 +285,7 @@ option {
   .mobile-discord-background-zone::before {
     position: absolute;
     z-index: 0;
-    top: min(34svh, 300px);
+    top: 0;
     right: 0;
     bottom: 0;
     left: 0;
@@ -357,8 +357,8 @@ option {
     display: flex;
     width: calc(100% - 80px);
     max-width: 400px;
-    height: min(58svh, 520px);
-    min-height: 340px;
+    height: min(64svh, 580px);
+    min-height: 380px;
     margin-inline: auto;
     overflow: hidden;
     border: 1px solid rgba(255,255,255,0.1);
@@ -588,7 +588,9 @@ option {
     position: relative;
     min-height: 0;
     flex: 1;
-    overflow: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
     background: #313338;
   }
 

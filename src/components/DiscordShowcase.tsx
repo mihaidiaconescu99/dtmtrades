@@ -8,6 +8,8 @@ const DiscordShowcase = () => {
   const [activeChannel, setActiveChannel] = useState(discordChannels[1].channels[0]);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [isMobileChannelListOpen, setIsMobileChannelListOpen] = useState(true);
+  const [muted, setMuted] = useState(false);
+  const [deafened, setDeafened] = useState(false);
 
   const renderMessageContent = (msg: (typeof discordMessages)[number]) => {
     if (msg.media) {
@@ -135,14 +137,6 @@ const DiscordShowcase = () => {
                 <p className="text-[9px] font-semibold uppercase tracking-[0.18em] text-white/60">Trading community</p>
                 <h2 className="mt-1 text-sm font-bold text-white">Dtmtrades Community</h2>
               </div>
-              <button
-                type="button"
-                className="mobile-discord-mode-button ml-auto"
-                aria-expanded={!isMobileChannelListOpen}
-                onClick={() => setIsMobileChannelListOpen((open) => !open)}
-              >
-                {isMobileChannelListOpen ? 'Open chat' : 'Channels'}
-              </button>
             </div>
             {isMobileChannelListOpen ? (
               <div className="mobile-channel-list" aria-label="Discord channels">
@@ -196,9 +190,9 @@ const DiscordShowcase = () => {
                 <span className="truncate text-xs font-semibold text-white">Dtmtrades</span>
                 <span className="mobile-user-presence"><span className="mobile-online-dot" />Online</span>
               </span>
-              <span className="mobile-discord-user-controls" aria-hidden="true">
-                <MicOff />
-                <Headphones />
+              <span className="mobile-discord-user-controls">
+                <button aria-label={muted ? 'Unmute' : 'Mute'} aria-pressed={muted} onClick={() => setMuted(!muted)}><MicOff /></button>
+                <button aria-label={deafened ? 'Undeafen' : 'Deafen'} aria-pressed={deafened} onClick={() => setDeafened(!deafened)}><Headphones /></button>
                 <Settings />
               </span>
             </div>
