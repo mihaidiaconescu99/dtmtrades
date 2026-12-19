@@ -20,7 +20,7 @@ export default function CertificateMarquee() {
         {items.map((cert, i) => (
           <div
             key={`${cert.id}-${i}`}
-            className="group aspect-[16/10] w-[min(72vw,360px)] shrink-0 cursor-pointer sm:w-[min(42vw,390px)]"
+            className="group aspect-[16/10] w-[min(48vw,330px)] shrink-0 cursor-pointer sm:w-[min(42vw,390px)]"
             onClick={() => setSelectedCert(cert)}
           >
             <div className="flex h-full items-center justify-center overflow-hidden rounded-2xl border border-white/10 bg-[#0A0A0A] p-3 transition-all duration-150 group-hover:scale-[1.02] group-hover:border-white/30 active:scale-[0.98]">

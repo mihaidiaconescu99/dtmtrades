@@ -5,6 +5,7 @@ import TradersSection from "@/components/TradersSection";
 import MobileScrollCue from "@/components/MobileScrollCue";
 import ThemeManager from "@/components/ThemeManager";
 import PropFirmOffers from "@/components/PropFirmOffers";
+import CalendarPromo from "@/components/CalendarPromo";
 
 export default function Home() {
   return (
@@ -12,6 +13,7 @@ export default function Home() {
       <ThemeManager />
       <StrategyHero />
       <CertificateMarquee />
+      <CalendarPromo />
       <PropFirmOffers />
       <DiscordShowcase />
       <TradersSection />

@@ -265,6 +265,7 @@ option {
   .mobile-order-strategy { order: 1; }
   .mobile-order-discord { order: 2; }
   .mobile-order-certificates { order: 3; }
+  .mobile-calendar-promo { order: 3; }
   .mobile-order-prop-firms { order: 4; }
   .mobile-order-traders { order: 5; }
   .mobile-order-discord { padding: 0; }
@@ -284,7 +285,7 @@ option {
   .mobile-discord-background-zone::before {
     position: absolute;
     z-index: 0;
-    top: 24px;
+    top: 42px;
     right: 0;
     bottom: 0;
     left: 0;
@@ -300,7 +301,7 @@ option {
   .mobile-discord-background-zone::after {
     position: absolute;
     z-index: 0;
-    top: 24px;
+    top: 42px;
     right: 0;
     left: 0;
     height: clamp(150px, 32svh, 260px);
@@ -382,9 +383,11 @@ option {
 
   .prop-firm-offers { width: calc(100% - 32px); margin: 22px auto 58px; }
   .prop-firm-offers-heading { margin-bottom: 20px; }
-  .prop-firm-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 10px; }
+  .prop-firm-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 16px; }
   .prop-firm-card-perspective { perspective: 520px; }
   .prop-firm-card { --card-depth: 30px; --card-half-depth: 15px; }
+  .prop-firm-card-edge { display: none; }
+  .prop-firm-card-front { border-color: rgba(255,255,255,0.07); }
   .prop-firm-card-actions { right: 7px; bottom: 7px; left: 7px; gap: 6px; }
   .prop-firm-site-button { width: 36px; min-height: 36px; flex-basis: 36px; border-radius: 10px; }
   .prop-firm-copy-button { min-height: 36px; gap: 5px; padding-left: 8px; }
@@ -743,6 +746,30 @@ option {
     0%, 100% { transform: translateY(0); opacity: 0.5; }
     50% { transform: translateY(6px); opacity: 0.9; }
   }
+}
+
+.mobile-calendar-promo { display: none; }
+
+@media (max-width: 767.98px) {
+  .mobile-calendar-promo {
+    display: block;
+    order: 3;
+    width: calc(100% - 48px);
+    max-width: 560px;
+    margin: 4px auto 34px;
+    padding: 22px 0 0;
+    color: #fff;
+  }
+  .calendar-promo-eyebrow { color: rgba(255,255,255,.48); font-size: 9px; font-weight: 650; letter-spacing: .2em; }
+  .calendar-promo h2 { margin-top: 12px; font-size: clamp(24px, 7vw, 32px); font-weight: 450; letter-spacing: -.055em; line-height: 1.08; }
+  .calendar-promo-copy { max-width: 500px; margin-top: 12px; color: rgba(255,255,255,.62); font-size: 12px; line-height: 1.7; }
+  .calendar-promo-list { margin-top: 22px; border-top: 1px solid rgba(255,255,255,.12); }
+  .calendar-promo-list li { display: grid; grid-template-columns: 105px 1fr; gap: 12px; padding: 13px 0; border-bottom: 1px solid rgba(255,255,255,.12); font-size: 11px; line-height: 1.45; }
+  .calendar-promo-list li span:first-child { color: rgba(255,255,255,.9); font-weight: 550; }
+  .calendar-promo-list li span:last-child { color: rgba(255,255,255,.52); }
+  .calendar-promo-link { display: inline-flex; align-items: center; gap: 9px; margin-top: 19px; color: #fff; font-size: 12px; font-weight: 600; text-decoration: none; }
+  .calendar-promo-link span { font-size: 16px; }
+  .calendar-promo-footnote { margin-top: 7px; color: rgba(255,255,255,.38); font-size: 10px; }
 }
 
 .discord-control-button { position: relative; display: inline-grid; place-items: center; }

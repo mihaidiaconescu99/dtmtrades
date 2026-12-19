@@ -24,7 +24,8 @@ export default function PropFirmOffers() {
 
     const idleTimer = setInterval(() => {
       getCards().forEach((card) => {
-        const randomTilt = () => (Math.random() * 2 - 1) * 4.5;
+        const tiltRange = window.matchMedia("(max-width: 767.98px)").matches ? 1.25 : 4.5;
+        const randomTilt = () => (Math.random() * 2 - 1) * tiltRange;
         card.style.setProperty("--idle-tilt-x", `${randomTilt().toFixed(2)}deg`);
         card.style.setProperty("--idle-tilt-y", `${randomTilt().toFixed(2)}deg`);
       });
@@ -41,12 +42,13 @@ export default function PropFirmOffers() {
 
       if (delta === 0) return;
       const direction = delta > 0 ? -1 : 1;
-      const tilt = direction * (8 + Math.min(Math.abs(speed), 8) * 1.5);
+      const mobile = window.matchMedia("(max-width: 767.98px)").matches;
+      const tilt = direction * (mobile ? 1.5 : 8 + Math.min(Math.abs(speed), 8) * 1.5);
       const cards = getCards();
       cards.forEach((card, index) => {
         card.classList.add("is-scroll-tilting");
         card.style.setProperty("--tilt-x", `${tilt.toFixed(2)}deg`);
-        card.style.setProperty("--tilt-y", `${(speed * 0.1).toFixed(2)}deg`);
+        card.style.setProperty("--tilt-y", `${(speed * (mobile ? 0.04 : 0.1)).toFixed(2)}deg`);
       });
       if (settleTimer) clearTimeout(settleTimer);
       settleTimer = setTimeout(() => {
