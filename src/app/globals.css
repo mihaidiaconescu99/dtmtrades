@@ -156,7 +156,7 @@ option {
     right: 0;
     bottom: 0;
     left: 0;
-    background-image: linear-gradient(rgba(0,0,0,0.36), rgba(0,0,0,0.36)), url('/22.jpeg');
+    background-image: linear-gradient(rgba(0,0,0,0.28), rgba(0,0,0,0.28)), url('/22.jpeg');
     background-position: center, center 58%;
     background-size: cover;
     content: '';
